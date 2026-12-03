@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDV no Excel — curso interativo</title>
+<meta name="description" content="Curso interativo de VBA e Excel para montar um sistema de Ponto de Venda: cinco módulos com passo a passo, diagnóstico de erros, atividades na tela e planilhas para baixar.">
+<meta name="theme-color" content="#107C41">
+<meta property="og:title" content="PDV no Excel — curso interativo">
+<meta property="og:description" content="Cinco módulos, passo a passo guiado e diagnóstico de erros para montar seu PDV no Excel sem depender do professor a cada clique.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23107C41'/%3E%3Cpath d='M9 22V10h5.2c2.6 0 4.3 1.5 4.3 3.9 0 2.4-1.7 4-4.3 4H12V22H9zm3-6.9h1.9c1.1 0 1.8-.5 1.8-1.4 0-.9-.7-1.4-1.8-1.4H12v2.8zM21 22V10h2.9v12H21z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#app">Pular para o conteúdo</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/" aria-label="Página inicial do curso">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 18V6h5.4c2.7 0 4.5 1.6 4.5 4.1s-1.8 4.1-4.5 4.1H9V18H6zm3-6.6h2.1c1.2 0 1.9-.5 1.9-1.5s-.7-1.5-1.9-1.5H9v3z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-txt"><strong>PDV no Excel</strong><small>curso interativo</small></span>
+    </a>
+
+    <nav class="topnav" aria-label="Navegação principal">
+      <a href="#/" data-nav="home">Módulos</a>
+      <a href="#/duvidas" data-nav="duvidas">Tirar dúvida</a>
+      <a href="#/glossario" data-nav="glossario">Glossário</a>
+      <a href="#/professor" data-nav="professor" class="nav-prof">Professor</a>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="progress-chip" id="progress-chip" title="Seu avanço no curso" hidden>
+        <svg class="ring" viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/>
+          <circle class="ring-fill" id="ring-fill" cx="18" cy="18" r="15" fill="none" stroke="var(--primary)" stroke-width="4"
+                  stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/>
+        </svg>
+        <span id="progress-txt">0%</span>
+      </div>
+      <button class="student-chip" id="student-chip" hidden></button>
+      <button class="btn btn-ghost btn-sm" id="help-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm.1 15.5a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4zM12 6a3.6 3.6 0 013.6 3.6c0 1.4-.7 2.3-1.7 3-.8.6-1.1 1-1.1 1.9v.3h-1.7v-.4c0-1.5.6-2.4 1.7-3.2.8-.6 1.1-1 1.1-1.6A1.9 1.9 0 0012 7.7c-1 0-1.8.6-1.9 1.7H8.3A3.7 3.7 0 0112 6z" fill="currentColor"/></svg>
+        Socorro
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <p><strong>PDV no Excel</strong> — material didático derivado das apostilas do curso "Desenvolvimento de um Sistema PDV no Excel" (Encontros 1 a 5), reorganizado em formato interativo.</p>
+    <p class="muted">Excel 2019 · Windows · 15 horas de conteúdo · <a href="#/professor">Painel do professor</a></p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="overlay" class="overlay" hidden></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true" hidden></div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
