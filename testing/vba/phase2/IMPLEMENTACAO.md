@@ -4,7 +4,7 @@
 
 ## Resultado em uma frase
 
-As correções e alinhamentos documentais foram aplicados localmente. **Nenhum módulo foi compilado nem executado no Excel**; os achados funcionais seguem sem homologação. O M5-F5 permanece pendente; M3-F4 foi classificado como não aplicável somente aos arquivos de apoio atuais, com evidência estática anexada. A publicação Pages solicitada será registrada após a verificação do workflow.
+As correções e alinhamentos documentais foram aplicados, revisados estaticamente e publicados no GitHub Pages. **Nenhum módulo foi compilado nem executado no Excel**; os achados funcionais seguem sem homologação. O M5-F5 permanece pendente; M3-F4 foi classificado como não aplicável somente aos arquivos de apoio atuais, com evidência estática anexada.
 
 ## Itens da Fase 2
 
@@ -43,4 +43,14 @@ A Fase 1 permanece registrada em [`../phase1/IMPLEMENTACAO.md`](../phase1/IMPLEM
 
 ## Publicação e gates
 
-A usuária solicitou a publicação no GitHub Pages antes de existir validação Excel. A publicação é tratada como disponibilização de material **em revisão estática**, não como certificação de funcionamento. Gate 3 não foi cumprido. O estado do commit, execução do GitHub Actions e URL publicada será preenchido após a publicação e a verificação externa.
+A usuária solicitou a publicação no GitHub Pages antes de existir validação Excel. A publicação foi concluída e os arquivos escolhidos para o smoke test público foram conferidos. Isso disponibiliza material **em revisão estática**, não certifica funcionamento.
+
+- PR [#1](https://github.com/municipiopitangueiraspr-arch/pdv-excel-interativo/pull/1) mesclado em 3 de dezembro de 2026.
+- Merge commit em `main` e `gh-pages`: `1e2c7fc0edaa3d4fb0ae0f64b85cdc08af916541`.
+- Workflow [Publicar no GitHub Pages](https://github.com/municipiopitangueiraspr-arch/pdv-excel-interativo/actions/runs/47151654458): sucesso para o SHA do merge.
+- Workflow [pages-build-deployment](https://github.com/municipiopitangueiraspr-arch/pdv-excel-interativo/actions/runs/47151679541): sucesso; API do Pages reportou estado `built`.
+- URL pública: <https://municipiopitangueiraspr-arch.github.io/pdv-excel-interativo/>.
+- Smoke test HTTP: página inicial, `data/mod4.js`, `downloads/modPDV_Modulo4.bas` e `downloads/PDV_M5_planilha.xlsx` responderam HTTP 200. Os bytes remotos do `.bas` M4 e do XLSX M5 tiveram SHA-256 idêntico aos arquivos do commit local.
+- O workflow registrou um aviso de manutenção sobre a migração de runtime Node.js 20 para 24 em `actions/upload-artifact@v4`; a execução terminou com sucesso e o aviso não bloqueou o deploy.
+
+Gate 2 não está concluído enquanto M5-F5 continuar pendente. Gate 3 e a homologação Excel permanecem pendentes. A etapa de deploy e o smoke test HTTP foram verificados; o Gate 4 formal também não é declarado concluído porque os materiais ainda não foram comparados a arquivos funcionalmente testados no Excel.
