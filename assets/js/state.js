@@ -30,7 +30,15 @@ export function getAluno() { return state.aluno; }
 export async function entrar(codigo, nome) {
   const [aluno] = await db.entrar(codigo.trim(), nome.trim());
   if (!aluno) throw new Error('Não foi possível entrar.');
-  state.aluno = { nome: aluno.nome, turma: aluno.turma, token: aluno.token, codigo: codigo.trim().toUpperCase() };
+  const cursos = await db.alunoCursos(aluno.token);
+  // Cada token representa um aluno; não reaproveite avanço local de outra sessão.
+  if (state.aluno?.token !== aluno.token) {
+    state.progresso = {};
+    state.atividades = {};
+    state.pendentes = [];
+    state.duvidas = [];
+  }
+  state.aluno = { nome: aluno.nome, turma: aluno.turma, token: aluno.token, codigo: codigo.trim().toUpperCase(), cursos: cursos || [] };
   persistir();
   // Tudo o que foi marcado antes do acesso (ou em "só olhar") sobe agora.
   Object.entries(state.progresso).forEach(([item, status]) => state.pendentes.push({ item, status }));
@@ -56,6 +64,10 @@ export async function entrar(codigo, nome) {
 
 export function sair() {
   state.aluno = null;
+  state.progresso = {};
+  state.atividades = {};
+  state.pendentes = [];
+  state.duvidas = [];
   persistir();
 }
 

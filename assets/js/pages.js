@@ -97,18 +97,34 @@ export function home() {
 /* =========================================================
    ENTRADA NA TURMA
    ========================================================= */
-export function entrada(next = '#/') {
+export function entrada() {
+  return `
+  <section class="entrada entrada-perfil">
+    <div class="entrada-card">
+      <span class="eyebrow">PDV no Excel · acesso</span>
+      <h1>Como você vai entrar?</h1>
+      <p class="lead">Escolha seu perfil para continuar. O aluno usa o nome e o código da turma; o professor usa seu e-mail e senha.</p>
+      <div class="perfil-options">
+        <a class="perfil-option" href="#/entrar/aluno"><span class="perfil-icon">A</span><span><strong>Sou aluno</strong><small>Entrar no curso com nome e código da turma</small></span><span aria-hidden="true">→</span></a>
+        <a class="perfil-option" href="#/entrar/professor"><span class="perfil-icon prof">P</span><span><strong>Sou professor</strong><small>Entrar para gerir turmas e alunos</small></span><span aria-hidden="true">→</span></a>
+      </div>
+      <p class="small muted" style="margin:18px 0 0">Para usar o conteúdo, entre com o acesso fornecido pelo professor.</p>
+    </div>
+  </section>`;
+}
+
+export function loginAluno() {
   return `
   <section class="entrada">
     <div class="entrada-card">
-      <span class="eyebrow">Acesso</span>
-      <h1>Entre na sua turma</h1>
-      <p class="lead">Sem senha. Só o seu nome e o código que o professor passou — é o suficiente para salvar o seu avanço.</p>
+      <a class="small muted" href="#/entrar">← Escolher perfil</a>
+      <span class="eyebrow" style="margin-top:18px">Acesso do aluno</span>
+      <h1>Entre no curso</h1>
+      <p class="lead">Use o nome cadastrado pelo professor e o código da sua turma.</p>
       <form id="form-entrar" novalidate>
         <div class="field">
-          <label for="in-nome">Seu nome</label>
+          <label for="in-nome">Nome do aluno</label>
           <input id="in-nome" name="nome" autocomplete="name" placeholder="Ex.: Ana Souza" required>
-          <div class="hint">Use sempre o mesmo nome: é por ele que o seu progresso é reconhecido.</div>
         </div>
         <div class="field">
           <label for="in-codigo">Código da turma</label>
@@ -117,12 +133,24 @@ export function entrada(next = '#/') {
         <div class="erro-inline" id="erro-entrada"></div>
         <button class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">Entrar</button>
       </form>
-      <p class="small muted" style="margin:16px 0 0;text-align:center">
-        <a href="#" id="sem-registro">Prefiro só olhar, sem registrar progresso</a>
-      </p>
-      <p class="small muted" style="margin:14px 0 0;border-top:1px solid var(--line);padding-top:14px">
-        É professor? <a href="#/professor">Abra o painel da turma</a>.
-      </p>
+    </div>
+  </section>`;
+}
+
+export function loginProfessor() {
+  return `
+  <section class="entrada">
+    <div class="entrada-card">
+      <a class="small muted" href="#/entrar">← Escolher perfil</a>
+      <span class="eyebrow" style="margin-top:18px">Acesso do professor</span>
+      <h1>Entrar na gestão</h1>
+      <p class="lead">Use seu e-mail e senha para administrar cursos, turmas e alunos.</p>
+      <form id="form-prof-login" novalidate>
+        <div class="field"><label for="prof-email">E-mail</label><input id="prof-email" type="email" autocomplete="username" placeholder="professor@exemplo.com" required></div>
+        <div class="field"><label for="prof-senha">Senha</label><input id="prof-senha" type="password" autocomplete="current-password" required></div>
+        <div class="erro-inline" id="erro-prof-login"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">Entrar</button>
+      </form>
     </div>
   </section>`;
 }
@@ -462,21 +490,56 @@ export function glossarioPage() {
    PAINEL DO PROFESSOR
    ========================================================= */
 export function professor() {
+  return `<section class="section"><div class="wrap" id="gestao-root"><p class="muted">Carregando a gestão…</p></div></section>`;
+}
+
+export function renderGestao(cursos, turmas, alunos, turmaSelecionada) {
+  const cursoChecks = (cursos || []).filter((c) => c.ativo).map((c) => `
+    <label class="checkline"><input type="checkbox" class="turma-curso-check" value="${esc(c.curso_id)}" ${c.slug === 'pdv-excel' ? 'checked' : ''}><span><strong>${esc(c.titulo)}</strong><small>${esc(c.descricao)}</small></span></label>`).join('');
+  const turmaOptions = (turmas || []).filter((t) => t.ativa).map((t) => `<option value="${esc(t.turma_id)}" ${t.turma_id === turmaSelecionada ? 'selected' : ''}>${esc(t.turma_nome)} · ${esc(t.codigo)}</option>`).join('');
+  const rowsTurmas = (turmas || []).map((t) => `<tr>
+    <td><strong>${esc(t.turma_nome)}</strong><div class="small muted">${esc(t.cursos || 'Sem curso vinculado')}</div></td>
+    <td><code class="codigo-turma">${esc(t.codigo)}</code></td><td>${t.alunos}</td>
+    <td><span class="pill ${t.ativa ? 'ok' : 'erro'}">${t.ativa ? 'Ativa' : 'Inativa'}</span></td>
+    <td><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit-turma="${esc(t.turma_id)}">Editar</button><button class="btn btn-soft btn-sm" data-ver-turma="${esc(t.turma_id)}">Alunos</button><button class="btn btn-ghost btn-sm" data-ver-progresso="${esc(t.codigo)}">Progresso</button></div></td>
+  </tr>`).join('');
+  const rowsAlunos = (alunos || []).map((a) => `<tr>
+    <td><strong>${esc(a.aluno_nome)}</strong></td><td><span class="pill ${a.ativo ? 'ok' : 'erro'}">${a.ativo ? 'Ativo' : 'Inativo'}</span></td>
+    <td>${a.ok_total || 0}</td><td>${a.travou_total || 0}</td><td>${a.erro_total || 0}</td>
+    <td><div class="row-actions"><button class="btn btn-ghost btn-sm" data-edit-aluno="${esc(a.aluno_id)}">Editar</button><button class="btn btn-ghost btn-sm" data-toggle-aluno="${esc(a.aluno_id)}" data-ativo="${a.ativo ? 'true' : 'false'}">${a.ativo ? 'Desativar' : 'Ativar'}</button></div></td>
+  </tr>`).join('');
   return `
-  <section class="busca-hero">
-    <div class="wrap">
-      <span class="eyebrow">Professor</span>
-      <h1 style="font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800">Painel da turma</h1>
-      <p class="lead" style="color:var(--ink-2);max-width:62ch;margin-top:10px">Quem avançou, quem parou e — o mais útil — em qual passo a turma está travando.</p>
-      <form id="form-painel" class="atividade" style="max-width:560px;margin-top:22px">
-        <div class="field"><label for="p-codigo">Código da turma</label><input id="p-codigo" placeholder="PDV2026" required></div>
-        <div class="field"><label for="p-senha">Senha do professor</label><input id="p-senha" type="password" placeholder="••••••" required></div>
-        <div class="erro-inline" id="erro-painel"></div>
-        <button class="btn btn-primary" type="submit">Abrir painel</button>
+  <div class="admin-head"><div><span class="eyebrow">Gestão do curso</span><h1>Turmas e alunos</h1><p class="lead">Cadastre as turmas, vincule o curso PDV e controle quem pode entrar.</p></div><button id="btn-prof-sair" class="btn btn-ghost">Sair</button></div>
+  <div class="stats admin-stats">
+    <div class="stat"><strong>${cursos.length}</strong><span>curso${cursos.length === 1 ? '' : 's'} disponível${cursos.length === 1 ? '' : 'is'}</span></div>
+    <div class="stat"><strong>${turmas.length}</strong><span>turmas cadastradas</span></div>
+    <div class="stat"><strong>${turmas.filter((t) => t.ativa).length}</strong><span>turmas ativas</span></div>
+    <div class="stat"><strong>${turmas.reduce((n, t) => n + Number(t.alunos || 0), 0)}</strong><span>alunos ativos</span></div>
+  </div>
+  <section class="admin-section" id="sec-turmas">
+    <div class="section-head"><div><h2>Turmas</h2><p>O código é gerado automaticamente ao criar cada turma.</p></div></div>
+    <form id="turma-form" class="atividade admin-form">
+      <input type="hidden" id="turma-id">
+      <div class="admin-form-grid"><div class="field"><label for="turma-nome">Nome da turma</label><input id="turma-nome" placeholder="Ex.: Excel Básico — manhã" required></div>
+      <label class="switchline"><input type="checkbox" id="turma-ativa" checked><span>Turma ativa</span></label></div>
+      <fieldset class="course-field"><legend>Cursos vinculados</legend>${cursoChecks || '<p class="small muted">Nenhum curso disponível.</p>'}</fieldset>
+      <div class="row"><button class="btn btn-primary" type="submit" id="salvar-turma">Criar turma e gerar código</button><button class="btn btn-ghost" type="button" id="limpar-turma">Limpar</button><span class="small muted" id="turma-feedback"></span></div>
+    </form>
+    <div class="table-scroll"><table class="tabela"><thead><tr><th>Turma / cursos</th><th>Código de acesso</th><th>Alunos</th><th>Status</th><th>Ações</th></tr></thead><tbody>${rowsTurmas || '<tr><td colspan="5">Ainda não há turmas cadastradas.</td></tr>'}</tbody></table></div>
+  </section>
+  <section class="admin-section" id="sec-alunos">
+    <div class="section-head"><div><h2>Alunos</h2><p>O aluno entra usando o nome cadastrado e o código da turma selecionada.</p></div></div>
+    <div class="atividade admin-form">
+      <div class="field"><label for="aluno-turma">Turma</label><select id="aluno-turma"><option value="">Selecione uma turma ativa</option>${turmaOptions}</select></div>
+      <form id="aluno-form" class="admin-form-grid">
+        <input type="hidden" id="aluno-id"><div class="field"><label for="aluno-nome">Nome do aluno</label><input id="aluno-nome" placeholder="Ex.: Ana Souza" required></div>
+        <label class="switchline"><input type="checkbox" id="aluno-ativo" checked><span>Aluno ativo</span></label>
+        <div class="row full-row"><button class="btn btn-primary" type="submit" id="salvar-aluno">Cadastrar aluno</button><button class="btn btn-ghost" type="button" id="limpar-aluno">Limpar</button><span class="small muted" id="aluno-feedback"></span></div>
       </form>
     </div>
+    <div class="table-scroll"><table class="tabela"><thead><tr><th>Aluno</th><th>Status</th><th>Passos ok</th><th>Travou</th><th>Erros</th><th>Ações</th></tr></thead><tbody>${rowsAlunos || '<tr><td colspan="6">Nenhum aluno cadastrado nesta turma.</td></tr>'}</tbody></table></div>
   </section>
-  <section class="section" style="padding-top:10px"><div class="wrap" id="painel"></div></section>`;
+  <section class="admin-section" id="progresso-turma" hidden><div class="section-head"><div><h2>Progresso da turma</h2></div></div><div id="painel"></div></section>`;
 }
 
 export function renderPainel(dados, travas, codigo) {

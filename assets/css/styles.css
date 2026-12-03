@@ -409,6 +409,41 @@ button{font-family:inherit}
 .pill.travou{background:var(--amber-soft);color:var(--amber)}
 .pill.erro{background:var(--red-soft);color:var(--red)}
 
+/* ---------- escolha de perfil e gestão de turmas ---------- */
+.entrada-perfil{min-height:calc(100vh - 210px)}
+.perfil-options{display:grid;gap:12px;margin-top:24px}
+.perfil-option{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-decoration:none;color:var(--ink);transition:.15s ease}
+.perfil-option:hover{border-color:var(--primary);box-shadow:var(--shadow-sm);transform:translateY(-1px);text-decoration:none}
+.perfil-option>span:nth-child(2){display:grid;gap:3px;flex:1}
+.perfil-option small{font-size:.83rem;color:var(--ink-3)}
+.perfil-icon{width:42px;height:42px;border-radius:12px;background:var(--primary-soft);color:var(--primary-dark);display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex-shrink:0}
+.perfil-icon.prof{background:#EFF4FF;color:#3538CD}
+.admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}
+.admin-head h1{font-size:clamp(1.8rem,4vw,2.5rem);margin:5px 0}
+.admin-head .lead{margin:0}
+.admin-stats{margin-top:18px}
+.admin-section{margin:30px 0;padding:24px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.admin-section .section-head{margin-bottom:16px}
+.admin-section .section-head h2{font-size:1.2rem}
+.admin-form{margin:0 0 18px}
+.admin-form-grid{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:14px;align-items:end}
+.switchline{display:flex;align-items:center;gap:9px;padding:10px 0;font-size:.88rem;font-weight:600}
+.switchline input,.checkline input{accent-color:var(--primary);width:17px;height:17px}
+.course-field{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.course-field legend{font-size:.8rem;font-weight:700;padding:0 5px;color:var(--ink-2)}
+.checkline{display:flex;align-items:flex-start;gap:10px;padding:7px 2px;cursor:pointer}
+.checkline span{display:grid;gap:2px}
+.checkline small{font-size:.78rem;color:var(--ink-3)}
+.full-row{grid-column:1/-1;align-items:center}
+.table-scroll{overflow-x:auto;margin-top:16px}
+.tabela{min-width:680px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.codigo-turma{font-family:var(--mono);font-size:.88rem;background:#F2F4F7;border-radius:6px;padding:4px 7px;white-space:nowrap}
+.codigo-grande{padding:16px;background:var(--primary-soft);border-radius:12px;text-align:center;margin:18px 0}
+.codigo-grande code{font-family:var(--mono);font-size:clamp(1.6rem,6vw,2.3rem);font-weight:800;letter-spacing:.12em;color:var(--primary-dark)}
+.modal .row{display:flex;gap:10px;flex-wrap:wrap}
+button:disabled{opacity:.6;cursor:wait}
+
 /* ---------- modal / toast ---------- */
 .overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:90;backdrop-filter:blur(2px)}
 .modal{
@@ -448,6 +483,11 @@ button{font-family:inherit}
   .bloco-body{padding:0 18px 20px}
   .atividade{padding:18px}
   .ligar{grid-template-columns:1fr}
+  .admin-section{padding:16px;margin:20px 0}
+  .admin-head{align-items:center}
+  .admin-form-grid{grid-template-columns:1fr}
+  .full-row{grid-column:auto}
+  .row-actions .btn{padding:6px 9px;font-size:.75rem}
 }
 @media print{
   .topbar,.footer,.sumario,.passo-actions,.diag-foot{display:none!important}

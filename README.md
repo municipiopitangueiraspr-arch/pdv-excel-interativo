@@ -10,15 +10,11 @@ Ao lado da prática ficam as atividades de tela (quiz, ligar colunas, achar o er
 
 ## Acesso
 
-Não há senha individual. O aluno digita o nome e o código da turma; o progresso fica registrado no Supabase e o professor acompanha o painel em `#/professor`.
+Ao abrir o site, a pessoa escolhe entre aluno e professor. O aluno entra com o nome previamente cadastrado e o código da turma (não tem senha individual); o professor entra com e-mail e senha próprios. O conteúdo e o progresso do aluno são liberados quando o curso PDV está vinculado à turma.
 
-A turma piloto já existe com o código **PDV2026**. O painel do professor usa o mesmo código e a senha **PDV2026** — troque antes de abrir para os alunos:
+O professor administra cursos disponíveis, turmas, códigos de acesso, alunos, vínculos de turma e status dos cadastros. O painel também apresenta progresso e pontos de dificuldade por turma. O conteúdo dos módulos permanece definido em scripts na pasta `data/`; não existe painel de edição de conteúdo.
 
-```sql
-update config set valor = 'SUA_NOVA_SENHA' where chave = 'senha_professor';
-```
-
-Para criar outra turma, insira uma linha em `turmas` com um `codigo` novo.
+A turma piloto cadastrada no banco tem o código **PDV2026**. Novas turmas e alunos devem ser criados pelo painel em `#/professor`; cada turma nova recebe código aleatório gerado no banco.
 
 ## Publicação
 
@@ -33,10 +29,12 @@ index.html                  página base (topbar, área do app, modal)
 assets/css/styles.css       estilos
 assets/js/db.js             chamadas RPC ao Supabase
 assets/js/state.js          aluno, progresso local e fila offline
+assets/js/auth.js           sessão local do professor
 assets/js/ui.js             markdown mínimo, realce de VBA, modal, toast
 assets/js/activities.js     motor das atividades de tela
 assets/js/pages.js          páginas: início, entrada, módulo, dúvidas, glossário, professor
 assets/js/app.js            roteador por hash e eventos
+migrations/                 migrações SQL de gestão e permissões
 data/mod1.js … mod5.js      conteúdo dos cinco módulos
 data/modulos.js             agregador
 data/glossario.js           glossário do curso
@@ -56,7 +54,7 @@ Depois abra `http://localhost:8000`.
 
 ## Banco de dados
 
-O projeto usa um projeto Supabase com RLS ligada e acesso direto revogado para a chave pública: tudo passa por funções RPC (`fn_entrar`, `fn_salvar_progresso`, `fn_salvar_atividade`, `fn_registrar_duvida`, `fn_meu_progresso`, `fn_painel_alunos`, `fn_painel_travas`). A chave publicável fica em `assets/js/db.js` e só serve para chamar essas funções.
+O projeto usa um projeto Supabase com acesso direto às tabelas revogado para a chave publicável. As RPCs validam tokens do aluno ou sessão docente. A senha do professor é armazenada com bcrypt; a sessão docente usa token opaco com validade limitada e não dá acesso direto às tabelas. As migrações desta pasta não contêm a senha inicial da conta docente.
 
 Sem conexão, o progresso continua sendo gravado no navegador do aluno e é enviado quando a internet volta.
 

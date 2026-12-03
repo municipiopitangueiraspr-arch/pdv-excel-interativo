@@ -2,13 +2,14 @@ import { modulos, getModulo } from '../../data/modulos.js';
 import { esc, toast, abrirModal, fecharModal, iniciais } from './ui.js';
 import { initAtividades } from './activities.js';
 import {
-  home, entrada, moduloPage, duvidas, renderResultados, glossarioPage,
-  professor, renderPainel, naoEncontrado,
+  home, entrada, loginAluno, loginProfessor, moduloPage, duvidas, renderResultados, glossarioPage,
+  professor, renderGestao, renderPainel, naoEncontrado,
 } from './pages.js';
 import {
   getAluno, entrar, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
 } from './state.js';
 import { db } from './db.js';
+import { getProfessor, loginProfessor as autenticarProfessor, logoutProfessor } from './auth.js';
 
 const app = document.getElementById('app');
 
@@ -21,20 +22,30 @@ function parseRota() {
   if (p[0] === 'duvidas') return { nome: 'duvidas' };
   if (p[0] === 'glossario') return { nome: 'glossario' };
   if (p[0] === 'professor') return { nome: 'professor' };
-  if (p[0] === 'entrar') return { nome: 'entrada' };
+  if (p[0] === 'entrar' || p[0] === 'login') {
+    if (p[1] === 'aluno') return { nome: 'loginAluno' };
+    if (p[1] === 'professor') return { nome: 'loginProfessor' };
+    return { nome: 'entrada' };
+  }
   return { nome: '404' };
 }
 
 function render() {
   const r = parseRota();
+  const aluno = getAluno();
+  const professorLogado = getProfessor();
   let html = '';
-  if (r.nome === 'home') html = home();
+  if (r.nome === 'home') html = professorLogado ? professor() : aluno ? home() : entrada();
   else if (r.nome === 'entrada') html = entrada();
+  else if (r.nome === 'loginAluno') html = loginAluno();
+  else if (r.nome === 'loginProfessor') html = loginProfessor();
   else if (r.nome === 'modulo') html = moduloPage(r.id);
   else if (r.nome === 'duvidas') html = duvidas();
   else if (r.nome === 'glossario') html = glossarioPage();
-  else if (r.nome === 'professor') html = professor();
+  else if (r.nome === 'professor') html = professorLogado ? professor() : loginProfessor();
   else html = naoEncontrado();
+
+  if (!aluno && !professorLogado && !['home', 'entrada', 'loginAluno', 'loginProfessor', 'professor'].includes(r.nome)) html = entrada();
 
   app.innerHTML = html;
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -52,23 +63,28 @@ function render() {
   if (r.nome === 'duvidas') {
     document.getElementById('resultados').innerHTML = renderResultados('');
   }
+  if (r.nome === 'professor' && professorLogado) carregarGestao();
 }
 
 /* ---------------- topbar ---------------- */
 function atualizarTopbar() {
   const aluno = getAluno();
+  const prof = getProfessor();
   const chip = document.getElementById('progress-chip');
   const stChip = document.getElementById('student-chip');
   const geral = progressoGeral(modulos);
   const circ = 2 * Math.PI * 15;
 
-  chip.hidden = false;
+  chip.hidden = !aluno;
   document.getElementById('progress-txt').textContent = `${geral.pct}%`;
   const fill = document.getElementById('ring-fill');
   fill.setAttribute('stroke-dasharray', circ.toFixed(1));
   fill.setAttribute('stroke-dashoffset', (circ * (1 - geral.pct / 100)).toFixed(1));
 
-  if (aluno) {
+  if (prof) {
+    stChip.hidden = false;
+    stChip.innerHTML = `<span class="avatar">P</span><span>${esc(prof.nome || prof.email)}</span>`;
+  } else if (aluno) {
     stChip.hidden = false;
     stChip.innerHTML = `<span class="avatar">${esc(iniciais(aluno.nome))}</span><span>${esc(aluno.nome.split(' ')[0])}</span>`;
   } else {
@@ -77,7 +93,7 @@ function atualizarTopbar() {
 
   document.querySelectorAll('.topnav a').forEach((a) => a.classList.remove('active'));
   const rota = parseRota().nome;
-  const mapa = { home: 'home', modulo: 'home', duvidas: 'duvidas', glossario: 'glossario', professor: 'professor' };
+  const mapa = { home: prof ? 'professor' : 'home', modulo: 'home', duvidas: 'duvidas', glossario: 'glossario', professor: 'professor' };
   const alvo = document.querySelector(`.topnav a[data-nav="${mapa[rota] || 'home'}"]`);
   if (alvo) alvo.classList.add('active');
 }
@@ -151,21 +167,33 @@ function ligarEventos(rota) {
       erro.classList.remove('show');
       try {
         await entrar(codigo, nome);
+        await logoutProfessor();
         toast('Pronto. Seu avanço vai ser salvo.');
         location.hash = '#/m/m1';
       } catch (ex) {
-        erro.textContent = /TURMA/.test(ex.message) ? 'Código de turma não encontrado. Confira com o professor.'
-          : /NOME/.test(ex.message) ? 'Digite pelo menos o primeiro nome.'
+        erro.textContent = /ALUNO_NAO_CADASTRADO/.test(ex.message) ? 'Esse nome não está cadastrado como aluno ativo nesta turma. Confira a grafia com o professor.'
+          : /TURMA_INATIVA/.test(ex.message) ? 'Esta turma está inativa. Fale com o professor.'
+          : /CURSO_NAO_VINCULADO/.test(ex.message) ? 'Sua turma ainda não tem um curso ativo vinculado. Fale com o professor.'
+          : /TURMA/.test(ex.message) ? 'Código de turma não encontrado. Confira com o professor.'
+          : /NOME/.test(ex.message) ? 'Digite o nome cadastrado pelo professor.'
           : 'Não consegui conectar agora. Verifique a internet e tente de novo.';
         erro.classList.add('show');
       }
     });
   }
 
-  document.getElementById('sem-registro')?.addEventListener('click', (e) => {
+  document.getElementById('form-prof-login')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    toast('Você pode navegar livremente. O progresso só é salvo ao entrar na turma.');
-    location.hash = '#/m/m1';
+    const erro = document.getElementById('erro-prof-login');
+    erro.classList.remove('show');
+    try {
+      await autenticarProfessor(document.getElementById('prof-email').value, document.getElementById('prof-senha').value);
+      sair();
+      location.hash = '#/professor';
+    } catch (ex) {
+      erro.textContent = /CREDENCIAIS|INVALIDAS/.test(ex.message) ? 'E-mail ou senha incorretos.' : 'Não consegui validar o acesso. Tente novamente.';
+      erro.classList.add('show');
+    }
   });
 
   document.getElementById('btn-entrar')?.addEventListener('click', () => { location.hash = '#/entrar'; });
@@ -195,30 +223,6 @@ function ligarEventos(rota) {
     });
   }
 
-  // painel do professor
-  const formPainel = document.getElementById('form-painel');
-  if (formPainel) {
-    formPainel.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const codigo = document.getElementById('p-codigo').value.trim();
-      const senha = document.getElementById('p-senha').value;
-      const erro = document.getElementById('erro-painel');
-      const out = document.getElementById('painel');
-      erro.classList.remove('show');
-      out.innerHTML = '<p class="muted">Carregando…</p>';
-      try {
-        const [alunos, travas] = await Promise.all([db.painelAlunos(codigo, senha), db.painelTravas(codigo, senha)]);
-        out.innerHTML = renderPainel(alunos || [], travas || [], codigo.toUpperCase());
-      } catch (ex) {
-        out.innerHTML = '';
-        erro.textContent = /SENHA/.test(ex.message) ? 'Senha incorreta.'
-          : /TURMA/.test(ex.message) ? 'Turma não encontrada.'
-          : 'Não consegui carregar o painel. Tente de novo.';
-        erro.classList.add('show');
-      }
-    });
-  }
-
   // scroll spy do sumário
   if (rota?.nome === 'modulo') {
     const blocos = [...app.querySelectorAll('.bloco')];
@@ -226,7 +230,7 @@ function ligarEventos(rota) {
     if ('IntersectionObserver' in window && blocos.length) {
       const obs = new IntersectionObserver((entradas) => {
         entradas.forEach((en) => {
-          if (en.temAlvoVisivel()) {
+          if (en.isIntersecting) {
             links.forEach((l) => l.classList.toggle('active', l.dataset.blocoLink === en.target.id));
           }
         });
@@ -234,6 +238,140 @@ function ligarEventos(rota) {
       blocos.forEach((b) => obs.observe(b));
     }
   }
+}
+
+async function carregarGestao(turmaId = '') {
+  const root = document.getElementById('gestao-root');
+  const prof = getProfessor();
+  if (!root || !prof?.token) return;
+  root.innerHTML = '<p class="muted">Carregando a gestão…</p>';
+  try {
+    const [cursos, turmas] = await Promise.all([db.professorCursos(prof.token), db.professorTurmas(prof.token)]);
+    const selecionada = turmaId || document.getElementById('aluno-turma')?.value || turmas.find((t) => t.ativa)?.turma_id || '';
+    const alunos = selecionada ? await db.professorAlunos(prof.token, selecionada) : [];
+    root.innerHTML = renderGestao(cursos || [], turmas || [], alunos || [], selecionada);
+    ligarEventosGestao(cursos || [], turmas || [], alunos || []);
+  } catch (err) {
+    if (/SESSAO|TOKEN|EXPIRADA/i.test(err.message)) {
+      await logoutProfessor();
+      location.hash = '#/entrar/professor';
+      return;
+    }
+    root.innerHTML = `<div class="atividade"><strong>Não foi possível carregar a gestão.</strong><p class="small muted">${esc(err.message || 'Tente novamente.')}</p><button class="btn btn-primary" id="tentar-gestao">Tentar novamente</button></div>`;
+    document.getElementById('tentar-gestao')?.addEventListener('click', () => carregarGestao(turmaId));
+  }
+}
+
+function ligarEventosGestao(cursos, turmas, alunos) {
+  const token = getProfessor()?.token;
+  if (!token) return;
+  document.getElementById('btn-prof-sair')?.addEventListener('click', async () => {
+    await logoutProfessor();
+    sair();
+    location.hash = '#/entrar';
+  });
+  const limpaTurma = () => {
+    document.getElementById('turma-form')?.reset();
+    document.getElementById('turma-id').value = '';
+    document.getElementById('turma-ativa').checked = true;
+    document.getElementById('salvar-turma').textContent = 'Criar turma e gerar código';
+  };
+  const limpaAluno = () => {
+    document.getElementById('aluno-form')?.reset();
+    document.getElementById('aluno-id').value = '';
+    document.getElementById('aluno-ativo').checked = true;
+    document.getElementById('salvar-aluno').textContent = 'Cadastrar aluno';
+  };
+  document.getElementById('limpar-turma')?.addEventListener('click', limpaTurma);
+  document.getElementById('limpar-aluno')?.addEventListener('click', limpaAluno);
+
+  document.getElementById('turma-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('salvar-turma');
+    btn.disabled = true;
+    try {
+      const id = document.getElementById('turma-id').value || null;
+      const nome = document.getElementById('turma-nome').value.trim();
+      const ativa = document.getElementById('turma-ativa').checked;
+      const ids = [...document.querySelectorAll('.turma-curso-check:checked')].map((el) => el.value);
+      const pdv = cursos.find((c) => c.slug === 'pdv-excel');
+      if (pdv && !ids.includes(String(pdv.curso_id))) throw new Error('Mantenha o curso PDV vinculado à turma para habilitar o acesso ao curso.');
+      const resultado = await db.salvarTurma(token, id, nome, ativa, ids);
+      const turma = Array.isArray(resultado) ? resultado[0] : resultado;
+      await carregarGestao(turma?.turma_id || '');
+      if (!id && turma?.codigo) abrirModal(`<h3>Turma criada</h3><p class="small muted">Compartilhe este código somente com os alunos cadastrados nesta turma.</p><p class="codigo-grande"><code>${esc(turma.codigo)}</code></p><div class="row"><button class="btn btn-primary" id="copiar-codigo">Copiar código</button><button class="btn btn-ghost" id="fechar-codigo">Fechar</button></div>`);
+      document.getElementById('copiar-codigo')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(turma.codigo); toast('Código copiado.'); } catch (_) { toast(`Código: ${turma.codigo}`); }
+      });
+      document.getElementById('fechar-codigo')?.addEventListener('click', fecharModal);
+      toast(id ? 'Turma atualizada.' : 'Turma criada.');
+    } catch (err) {
+      toast(`Não foi possível salvar a turma: ${err.message}`);
+    } finally { btn.disabled = false; }
+  });
+
+  document.querySelectorAll('[data-edit-turma]').forEach((btn) => btn.addEventListener('click', () => {
+    const t = turmas.find((x) => x.turma_id === btn.dataset.editTurma);
+    if (!t) return;
+    document.getElementById('turma-id').value = t.turma_id;
+    document.getElementById('turma-nome').value = t.turma_nome;
+    document.getElementById('turma-ativa').checked = !!t.ativa;
+    document.querySelectorAll('.turma-curso-check').forEach((el) => {
+      const curso = cursos.find((c) => String(c.curso_id) === el.value);
+      el.checked = (t.cursos || '').split(', ').includes(curso?.titulo || '');
+    });
+    document.getElementById('salvar-turma').textContent = 'Salvar alterações';
+    document.getElementById('sec-turmas').scrollIntoView({ behavior: 'smooth' });
+  }));
+
+  document.getElementById('aluno-turma')?.addEventListener('change', (e) => carregarGestao(e.target.value));
+  document.getElementById('aluno-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const turma = document.getElementById('aluno-turma').value;
+    const btn = document.getElementById('salvar-aluno');
+    if (!turma) { toast('Selecione uma turma ativa primeiro.'); return; }
+    btn.disabled = true;
+    try {
+      await db.salvarAluno(token, document.getElementById('aluno-id').value || null, turma,
+        document.getElementById('aluno-nome').value.trim(), document.getElementById('aluno-ativo').checked);
+      toast('Cadastro do aluno salvo.');
+      await carregarGestao(turma);
+    } catch (err) { toast(`Não foi possível salvar o aluno: ${err.message}`); }
+    finally { btn.disabled = false; }
+  });
+  document.querySelectorAll('[data-edit-aluno]').forEach((btn) => btn.addEventListener('click', () => {
+    const a = alunos.find((x) => x.aluno_id === btn.dataset.editAluno);
+    if (!a) return;
+    document.getElementById('aluno-id').value = a.aluno_id;
+    document.getElementById('aluno-nome').value = a.aluno_nome;
+    document.getElementById('aluno-ativo').checked = !!a.ativo;
+    document.getElementById('salvar-aluno').textContent = 'Salvar alterações';
+    document.getElementById('sec-alunos').scrollIntoView({ behavior: 'smooth' });
+  }));
+  document.querySelectorAll('[data-toggle-aluno]').forEach((btn) => btn.addEventListener('click', async () => {
+    const a = alunos.find((x) => x.aluno_id === btn.dataset.toggleAluno);
+    if (!a) return;
+    try {
+      await db.salvarAluno(token, a.aluno_id, document.getElementById('aluno-turma').value, a.aluno_nome, btn.dataset.ativo !== 'true');
+      await carregarGestao(document.getElementById('aluno-turma').value);
+    } catch (err) { toast(`Não foi possível alterar o aluno: ${err.message}`); }
+  }));
+  document.querySelectorAll('[data-ver-turma]').forEach((btn) => btn.addEventListener('click', () => {
+    const sel = document.getElementById('aluno-turma');
+    sel.value = btn.dataset.verTurma;
+    carregarGestao(sel.value).then(() => document.getElementById('sec-alunos')?.scrollIntoView({ behavior: 'smooth' }));
+  }));
+  document.querySelectorAll('[data-ver-progresso]').forEach((btn) => btn.addEventListener('click', async () => {
+    const sec = document.getElementById('progresso-turma');
+    const out = document.getElementById('painel');
+    sec.hidden = false;
+    out.innerHTML = '<p class="muted">Carregando progresso…</p>';
+    sec.scrollIntoView({ behavior: 'smooth' });
+    try {
+      const [dados, travas] = await Promise.all([db.painelAlunos(token, btn.dataset.verProgresso), db.painelTravas(token, btn.dataset.verProgresso)]);
+      out.innerHTML = renderPainel(dados || [], travas || [], btn.dataset.verProgresso);
+    } catch (err) { out.innerHTML = `<p class="erro-inline show">Não foi possível carregar o progresso: ${esc(err.message)}</p>`; }
+  }));
 }
 
 function atualizarSumario() {
@@ -251,6 +389,13 @@ function atualizarSumario() {
 
 /* ---------------- global ---------------- */
 document.getElementById('student-chip')?.addEventListener('click', () => {
+  const prof = getProfessor();
+  if (prof) {
+    abrirModal(`<h3>${esc(prof.nome || 'Professor')}</h3><p class="small muted">${esc(prof.email || '')}</p><div class="row" style="margin-top:16px"><button class="btn btn-ghost" id="fechar-perfil">Fechar</button><button class="btn btn-primary" id="btn-sair-prof">Sair</button></div>`);
+    document.getElementById('fechar-perfil').onclick = fecharModal;
+    document.getElementById('btn-sair-prof').onclick = async () => { await logoutProfessor(); sair(); fecharModal(); location.hash = '#/entrar'; };
+    return;
+  }
   const a = getAluno();
   if (!a) return;
   abrirModal(`<h3>${esc(a.nome)}</h3>
