@@ -72,7 +72,7 @@ export const mod5 = {
         {
           n: 2,
           acao: 'Confira as sete abas principais do sistema.',
-          detalhe: 'Percorra a barra de abas e confirme os nomes exatos: **Inicio**, **Produtos**, **Vendas**, **Relatórios**, **Dashboard**, **Usuários** e **LogAcessos**. A aba de apoio **Como usar** não entra nessa contagem. A planilha de apoio do Módulo 5 já pode trazer também **Versões** e o registro 1.0; se estiverem presentes, reutilize-os em vez de criar duplicatas.',
+          detalhe: 'Percorra a barra de abas e confirme os nomes exatos: **Inicio**, **Produtos**, **Vendas**, **Relatórios**, **Dashboard**, **Usuários** e **LogAcessos**. A aba de apoio **Como usar** não entra nessa contagem. A planilha de exercício do Módulo 5 já traz **Versões** e o registro inicial 1.0; reutilize-os em vez de criar duplicatas. O gabarito representa o estado final e pode conter versões futuras.',
           conferir: 'As sete abas principais existem com a grafia exata; Como usar é reconhecida como apoio e há no máximo uma aba Versões.',
           erros: [
             {
@@ -107,7 +107,7 @@ export const mod5 = {
         {
           n: 3,
           acao: 'Prepare a aba Versões sem criar duplicata.',
-          detalhe: 'Procure **Versões** na barra. Se já existir — como no arquivo de apoio do Módulo 5 — use essa aba; não crie outra. Se estiver ausente, clique no **+**, renomeie a nova planilha para **Versões** e então arraste-a para o fim da lista. Ela é documentação técnica, não tela de operação.',
+          detalhe: 'Procure **Versões** na barra. Se já existir — como no arquivo de exercício do Módulo 5 — use essa aba; não crie outra. Se estiver ausente, clique no **+**, renomeie a nova planilha para **Versões** e então arraste-a para o fim da lista. Ela é documentação técnica, não tela de operação.',
           conferir: 'Existe exatamente uma aba Versões, no fim da barra; se ela veio do arquivo de apoio, foi reutilizada.',
           erros: [
             {
@@ -158,7 +158,7 @@ export const mod5 = {
         {
           n: 5,
           acao: 'Confirme o registro 1.0 e escreva a regra de navegação.',
-          detalhe: 'Garanta que exista uma única linha **1.0**. O arquivo de apoio do Módulo 5 já traz um exemplo na linha 2: atualize essa mesma linha com a data de hoje (**CTRL + ;**), **Menu inicial e navegação**, seu nome e o nome exato do backup do Encontro 4. Se sua própria planilha ainda não tem a linha 1.0, preencha a linha 2 uma única vez. Formate a coluna Data como data curta. Depois escreva em **G1**: **Inicio é a porta de entrada; toda tela principal tem botão Início**.',
+          detalhe: 'O arquivo de exercício começa com uma única linha **1.0** na linha 2. Atualize essa mesma linha com a data de hoje (**CTRL + ;**), **Menu inicial e navegação**, seu nome e o nome exato do backup do Encontro 4; não acrescente ainda as versões futuras mostradas no gabarito (estado final). Se sua própria planilha ainda não tem a linha 1.0, preencha a linha 2 uma única vez. Formate a coluna Data como data curta. Depois escreva em **G1**: **Inicio é a porta de entrada; toda tela principal tem botão Início**.',
           conferir: 'Existe uma única linha 1.0 com data, alteração, responsável e backup corretos, e a regra está escrita na aba.',
           erros: [
             {
@@ -940,16 +940,16 @@ export const mod5 = {
         },
         {
           n: 5,
-          acao: 'Faça o backup datado antes de mexer em proteção.',
-          detalhe: 'Feche o arquivo e copie para a pasta **Backup**. Use nome com versão e data: **MeuPrimeiroPDV_v1.1_AAAA-MM-DD.xlsm** (por exemplo, MeuPrimeiroPDV_v1.1_2026-12-03.xlsm). Mantenha pelo menos uma cópia anterior que ainda funcione. Nunca teste uma proteção nova no único arquivo existente.',
-          conferir: 'A pasta Backup tem pelo menos duas cópias: a do Encontro 4 e a de agora, com data no nome.',
+          acao: 'Gere o backup automático antes de mexer em proteção.',
+          detalhe: 'Com o arquivo aberto e salvo como **.xlsm**, execute **SalvarBackup** (ALT+F8). A macro cria a subpasta **Backup** se necessário e salva **PDV_yyyy-mm-dd_hh-nn-ss.xlsm**; se já existir, acrescenta **_001**, **_002** etc. Registre na aba Versões o nome completo mostrado. Nunca teste uma proteção nova no único arquivo existente.',
+          conferir: 'A pasta Backup contém a cópia anterior e a nova. O caminho/nome exibido pela macro corresponde ao arquivo criado e registrado em Versões.',
           erros: [
             {
-              sintoma: 'Copiei com o arquivo aberto',
-              causa: 'O Windows copia o estado em memória, que pode estar inconsistente.',
+              sintoma: 'A macro informa que a pasta de trabalho ainda não foi salva',
+              causa: 'SaveCopyAs precisa de um caminho real para criar a subpasta Backup.',
               solucao: [
-                'Feche o Excel antes de copiar.',
-                'Confirme que o arquivo copiado abre sem pedir reparo.',
+                'Salve a pasta de trabalho como .xlsm em uma pasta local.',
+                'Execute SalvarBackup novamente e confirme o caminho mostrado.',
               ],
             },
             {
@@ -962,11 +962,11 @@ export const mod5 = {
               ],
             },
             {
-              sintoma: 'Sobrescrevi o backup anterior',
-              causa: 'O nome não incluía a data.',
+              sintoma: 'O nome do backup já existia',
+              causa: 'A rotina detectou um arquivo com o mesmo carimbo de data/hora e escolheu um sufixo numérico livre.',
               solucao: [
-                'Use sempre versão e data no nome.',
-                'Nunca sobrescreva uma cópia: crie outra.',
+                'Confira o sufixo _001, _002 etc. no nome retornado.',
+                'Não renomeie sobre um arquivo já existente.',
               ],
             },
           ],
@@ -974,7 +974,7 @@ export const mod5 = {
         {
           n: 6,
           acao: 'Registre a versão 1.1.',
-          detalhe: 'Volte para a aba **Versões** e escreva a linha **1.1**: data de hoje, **Menu de navegação, botões e atualização**, seu nome e o nome exato do arquivo de backup.',
+          detalhe: 'Volte para a aba **Versões** e escreva a linha **1.1**: data de hoje, **Menu de navegação, botões e atualização**, seu nome e o nome exato do arquivo informado pela macro, incluindo eventual sufixo.',
           conferir: 'A aba tem as linhas 1.0 e 1.1, e a coluna Backup aponta para arquivos que existem na pasta.',
           erros: [
             {
@@ -1370,7 +1370,7 @@ export const mod5 = {
     },
     {
       nome: 'modPDV_Modulo5.bas',
-      descricao: 'Módulo modNavegacao completo: navegação, SairDoSistema e AtualizarSistema, prontos para importar no editor VBA.',
+      descricao: 'Módulo modNavegacao completo, com navegação, atualização e SalvarBackup que cria nomes únicos sem substituir cópias. Revisão estática; ainda não compilado nem executado no Excel.',
       arquivo: 'downloads/modPDV_Modulo5.bas',
       tipo: 'bas',
     },

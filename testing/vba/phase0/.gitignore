@@ -1,0 +1,6 @@
+# Dados de teste e cópias temporárias; manter fora do site e do Git.
+/staging/
+/workbooks/
+*.xlsm
+*.xlsb
+*.xls

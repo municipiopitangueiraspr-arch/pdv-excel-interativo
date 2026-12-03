@@ -12,7 +12,8 @@ Attribute VB_Name = "modSeguranca"
 '
 ' AVISO: login em VBA e controle de uso, nao seguranca
 ' corporativa. A senha fica no codigo e pode ser lida por quem
-' tem acesso ao editor.
+' tem acesso ao editor. Use somente usuarios/senhas ficticios;
+' nao proteja dados reais com este exemplo.
 '==============================================================
 Option Explicit
 
@@ -29,45 +30,76 @@ Public Sub MostrarLogin()
     frmLogin.Show
 End Sub
 
-' Deixa o arquivo fechado para o operador comum:
-' so a Inicio e o Dashboard visiveis, o resto muito oculto.
+' Confere nomes sem gerar erro de índice para abas ausentes.
+Private Function AbaExiste(ByVal nome As String) As Boolean
+    Dim ws As Worksheet
+    For Each ws In ThisWorkbook.Worksheets
+        If StrComp(ws.Name, nome, vbTextCompare) = 0 Then
+            AbaExiste = True
+            Exit Function
+        End If
+    Next ws
+End Function
+
+' Deixa o arquivo fechado para o operador comum.
 Public Sub PrepararAmbiente()
-    On Error Resume Next
-
     Dim aba As Variant
+    Dim ausentes As String
+    Dim erroOriginal As String
 
+    For Each aba In Split(ABAS_OPERACAO & "," & ABAS_ADMIN, ",")
+        If Not AbaExiste(Trim$(CStr(aba))) Then ausentes = ausentes & vbCrLf & "- " & Trim$(CStr(aba))
+    Next aba
+    If Len(ausentes) > 0 Then
+        MsgBox "PrepararAmbiente não foi executado. Crie ou renomeie estas abas:" & ausentes, vbExclamation, "Abas necessárias"
+        Exit Sub
+    End If
+
+    On Error GoTo Falha
     ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA
-
+    ThisWorkbook.Worksheets("Inicio").Activate
     For Each aba In Split(ABAS_OPERACAO, ",")
-        ThisWorkbook.Worksheets(Trim$(aba)).Visible = xlSheetVisible
+        ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVisible
     Next aba
-
     For Each aba In Split(ABAS_ADMIN, ",")
-        ThisWorkbook.Worksheets(Trim$(aba)).Visible = xlSheetVeryHidden
+        ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVeryHidden
     Next aba
-
     ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True
-    On Error GoTo 0
+    Exit Sub
+Falha:
+    erroOriginal = "Erro " & Err.Number & ": " & Err.Description
+    On Error GoTo FalhaReprotecao
+    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True
+    MsgBox "PrepararAmbiente falhou: " & erroOriginal & vbCrLf & "A proteção da estrutura foi reaplicada; confira manualmente as abas visíveis.", vbCritical, "Falha na preparação"
+    Exit Sub
+FalhaReprotecao:
+    MsgBox "PrepararAmbiente falhou: " & erroOriginal & vbCrLf & "Também não foi possível reaplicar a proteção (" & Err.Number & ": " & Err.Description & "). Proteja a estrutura manualmente antes de continuar.", vbCritical, "Falha de proteção"
 End Sub
 
-' Libera as abas conforme o perfil autenticado.
-' Diferente da apostila, usa Select Case: permite criar
-' perfis intermediarios (GERENTE) sem repetir o mesmo bloco.
-Public Sub AplicarAcesso(ByVal perfil As String)
-    On Error Resume Next
-
+' Libera as abas conforme o perfil autenticado; retorna True somente se concluir.
+Public Function AplicarAcesso(ByVal perfil As String) As Boolean
     Dim aba As Variant
+    Dim ausentes As String
+    Dim erroOriginal As String
 
-    ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA
-
-    For Each aba In Split(ABAS_OPERACAO, ",")
-        ThisWorkbook.Worksheets(Trim$(aba)).Visible = xlSheetVisible
+    For Each aba In Split(ABAS_OPERACAO & "," & ABAS_ADMIN, ",")
+        If Not AbaExiste(Trim$(CStr(aba))) Then ausentes = ausentes & vbCrLf & "- " & Trim$(CStr(aba))
     Next aba
+    If Len(ausentes) > 0 Then
+        MsgBox "AplicarAcesso não foi executado. Crie ou renomeie estas abas:" & ausentes, vbExclamation, "Abas necessárias"
+        Exit Function
+    End If
 
+    On Error GoTo Falha
+    ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA
+    ThisWorkbook.Worksheets("Inicio").Activate
+    For Each aba In Split(ABAS_OPERACAO, ",")
+        ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVisible
+    Next aba
     Select Case UCase$(Trim$(perfil))
         Case "ADMIN"
             For Each aba In Split(ABAS_ADMIN, ",")
-                ThisWorkbook.Worksheets(Trim$(aba)).Visible = xlSheetVisible
+                ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVisible
             Next aba
         Case "GERENTE"
             ThisWorkbook.Worksheets("Versões").Visible = xlSheetVisible
@@ -75,14 +107,22 @@ Public Sub AplicarAcesso(ByVal perfil As String)
             ThisWorkbook.Worksheets("LogAcessos").Visible = xlSheetVeryHidden
         Case Else
             For Each aba In Split(ABAS_ADMIN, ",")
-                ThisWorkbook.Worksheets(Trim$(aba)).Visible = xlSheetVeryHidden
+                ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVeryHidden
             Next aba
     End Select
-
     ThisWorkbook.Worksheets("Inicio").Activate
     ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True
-    On Error GoTo 0
-End Sub
+    AplicarAcesso = True
+    Exit Function
+Falha:
+    erroOriginal = "Erro " & Err.Number & ": " & Err.Description
+    On Error GoTo FalhaReprotecao
+    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True
+    MsgBox "AplicarAcesso falhou: " & erroOriginal & vbCrLf & "A proteção da estrutura foi reaplicada; confira manualmente as abas visíveis.", vbCritical, "Falha ao aplicar acesso"
+    Exit Function
+FalhaReprotecao:
+    MsgBox "AplicarAcesso falhou: " & erroOriginal & vbCrLf & "Também não foi possível reaplicar a proteção (" & Err.Number & ": " & Err.Description & "). Proteja a estrutura manualmente antes de continuar.", vbCritical, "Falha de proteção"
+End Function
 
 ' Grava cada tentativa: SUCESSO, RECUSADO ou NAO ENCONTRADO.
 Public Sub RegistrarAcesso(ByVal usuario As String, _
@@ -185,3 +225,13 @@ End Sub
 ' Private Sub cmdSair_Click()
 '     ThisWorkbook.Close SaveChanges:=False
 ' End Sub
+'
+' Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+'     If CloseMode = vbFormControlMenu Then
+'         Cancel = True
+'         ThisWorkbook.Close SaveChanges:=False
+'     End If
+' End Sub
+'
+' X ou Sair cancela o login e fecha a copia sem salvar;
+' Unload Me apos login valido usa CloseMode=vbFormCode e nao fecha o arquivo.
