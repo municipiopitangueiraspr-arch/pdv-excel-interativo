@@ -1,4 +1,4 @@
-import { db } from './db.js';
+import { db } from './db.js?v=20261203-authflow2';
 
 // Bump da chave para não reutilizar logins anônimos da versão anterior do site.
 const LS_KEY = 'pdv-interativo:v2';

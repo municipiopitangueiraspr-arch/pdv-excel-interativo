@@ -1,11 +1,11 @@
-import { modulos, getModulo } from '../../data/modulos.js';
-import { glossario } from '../../data/glossario.js';
-import { esc, md, blocoCodigo, toast, abrirModal, fecharModal, iniciais, dataCurta, normaliza } from './ui.js';
-import { renderAtividade, initAtividades } from './activities.js';
+import { modulos, getModulo } from '../../data/modulos.js?v=20261203-authflow2';
+import { glossario } from '../../data/glossario.js?v=20261203-authflow2';
+import { esc, md, blocoCodigo, toast, abrirModal, fecharModal, iniciais, dataCurta, normaliza } from './ui.js?v=20261203-authflow2';
+import { renderAtividade, initAtividades } from './activities.js?v=20261203-authflow2';
 import {
   getAluno, getState, progressoDoModulo, progressoGeral, statusDe, statusDoBloco, itensDoModulo,
-} from './state.js';
-import { db } from './db.js';
+} from './state.js?v=20261203-authflow2';
+import { db } from './db.js?v=20261203-authflow2';
 
 /* =========================================================
    INÍCIO

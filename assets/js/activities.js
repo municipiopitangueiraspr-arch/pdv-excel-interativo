@@ -1,5 +1,5 @@
-import { esc, md, highlight, toast } from './ui.js';
-import { registrarAtividade } from './state.js';
+import { esc, md, highlight, toast } from './ui.js?v=20261203-authflow2';
+import { registrarAtividade } from './state.js?v=20261203-authflow2';
 
 const TAG = {
   quiz: 'Múltipla escolha',

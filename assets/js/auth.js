@@ -1,4 +1,4 @@
-import { db } from './db.js';
+import { db } from './db.js?v=20261203-authflow2';
 
 const KEY = 'pdv-professor:v1';
 

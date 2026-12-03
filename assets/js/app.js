@@ -1,15 +1,15 @@
-import { modulos, getModulo } from '../../data/modulos.js';
-import { esc, toast, abrirModal, fecharModal, iniciais } from './ui.js';
-import { initAtividades } from './activities.js';
+import { modulos, getModulo } from '../../data/modulos.js?v=20261203-authflow2';
+import { esc, toast, abrirModal, fecharModal, iniciais } from './ui.js?v=20261203-authflow2';
+import { initAtividades } from './activities.js?v=20261203-authflow2';
 import {
   home, entrada, loginAluno, loginProfessor, moduloPage, duvidas, renderResultados, glossarioPage,
   professor, renderGestao, renderPainel, naoEncontrado,
-} from './pages.js';
+} from './pages.js?v=20261203-authflow2';
 import {
   getAluno, entrar, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
-} from './state.js';
-import { db } from './db.js';
-import { getProfessor, loginProfessor as autenticarProfessor, logoutProfessor } from './auth.js';
+} from './state.js?v=20261203-authflow2';
+import { db } from './db.js?v=20261203-authflow2';
+import { getProfessor, loginProfessor as autenticarProfessor, logoutProfessor } from './auth.js?v=20261203-authflow2';
 
 const app = document.getElementById('app');
 
