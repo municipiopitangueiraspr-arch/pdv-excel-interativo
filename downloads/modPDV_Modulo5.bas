@@ -81,16 +81,17 @@ Public Sub ConferirAbas()
     Dim abas As Variant
     Dim aba As Variant
     Dim faltando As String
+    Dim ws As Worksheet
 
     abas = Array("Inicio", "Produtos", "Vendas", "Relatórios", _
                  "Dashboard", "Usuários", "LogAcessos", "Versões")
 
     For Each aba In abas
+        Set ws = Nothing
         On Error Resume Next
-        If ThisWorkbook.Worksheets(CStr(aba)) Is Nothing Then
-            faltando = faltando & CStr(aba) & vbCrLf
-        End If
+        Set ws = ThisWorkbook.Worksheets(CStr(aba))
         On Error GoTo 0
+        If ws Is Nothing Then faltando = faltando & CStr(aba) & vbCrLf
     Next aba
 
     If faltando = "" Then
@@ -102,22 +103,39 @@ Public Sub ConferirAbas()
 End Sub
 
 '--------------------------------------------------------------
-' BACKUP: salva uma copia datada na subpasta Backup
-' (crie a pasta ao lado do arquivo antes de rodar)
+' BACKUP: cria a subpasta Backup se necessario e salva copia
+' datada com segundos; se houver colisao, acrescenta _001, _002...
+' SaveCopyAs deixa o arquivo de trabalho atual aberto.
 '--------------------------------------------------------------
 Public Sub SalvarBackup()
-    Dim origem As String
     Dim destino As String
     Dim pasta As String
-
-    origem = ThisWorkbook.FullName
-    pasta = ThisWorkbook.Path & Application.PathSeparator & "Backup"
-    destino = pasta & Application.PathSeparator & _
-              "PDV_" & Format$(Now, "yyyy-mm-dd_hh-nn") & ".xlsm"
+    Dim nomeBase As String
+    Dim sufixo As Long
+    Dim atributosArquivo As Long
 
     On Error GoTo TrataErro
+    If Len(ThisWorkbook.Path) = 0 Then
+        MsgBox "Salve primeiro a pasta como arquivo .xlsm em uma pasta local e tente novamente.", vbExclamation, "Backup"
+        Exit Sub
+    End If
+
+    pasta = ThisWorkbook.Path & Application.PathSeparator & "Backup"
     If Dir$(pasta, vbDirectory) = "" Then MkDir pasta
+
+    nomeBase = "PDV_" & Format$(Now, "yyyy-mm-dd_hh-nn-ss")
+    atributosArquivo = vbNormal Or vbReadOnly Or vbHidden Or vbSystem
+    destino = pasta & Application.PathSeparator & nomeBase & ".xlsm"
+    If Len(Dir$(destino, atributosArquivo)) > 0 Then
+        sufixo = 1
+        Do
+            destino = pasta & Application.PathSeparator & nomeBase & "_" & Format$(sufixo, "000") & ".xlsm"
+            sufixo = sufixo + 1
+        Loop While Len(Dir$(destino, atributosArquivo)) > 0
+    End If
+
     ThisWorkbook.SaveCopyAs destino
+    If Len(Dir$(destino)) = 0 Then Err.Raise vbObjectError + 513, "SalvarBackup", "O arquivo de destino nao foi encontrado apos SaveCopyAs."
     MsgBox "Backup salvo em:" & vbCrLf & destino, vbInformation, "Backup"
     Exit Sub
 

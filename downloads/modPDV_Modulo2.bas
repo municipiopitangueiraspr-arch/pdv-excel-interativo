@@ -3,11 +3,12 @@ Attribute VB_Name = "modModulo2"
 ' PDV no Excel - Modulo 2
 ' UserForms e criacao de cadastros
 '
-' COMO IMPORTAR:
-'   1. ALT + F11 no arquivo .xlsm
-'   2. Arquivo > Importar Arquivo... > modPDV_Modulo2.bas
-'   3. Crie o UserForm frmCadastroProdutos e cole o codigo
-'      do formulario que esta no fim deste arquivo
+' COMO IMPORTAR E MONTAR:
+'   1. Salve uma copia habilitada para macros como .xlsm; ALT + F11.
+'   2. Importe este arquivo uma vez: ele cria somente o modulo padrao.
+'   3. Crie frmCadastroProdutos e os 13 controles com os Names do roteiro.
+'   4. Cole cada evento no codigo do UserForm, nao no modulo padrao.
+'   5. Importar o .bas NAO cria o formulario, controles ou eventos.
 '==============================================================
 Option Explicit
 
@@ -39,6 +40,9 @@ End Sub
 '     cboCategoria.AddItem "Higiene"
 '     cboCategoria.AddItem "Limpeza"
 '     cboCategoria.AddItem "Outros"
+' End Sub
+'
+' Private Sub UserForm_Activate()
 '     txtCodigo.SetFocus
 ' End Sub
 
@@ -46,6 +50,11 @@ End Sub
 ' Private Sub cmdSalvar_Click()
 '     Dim ws As Worksheet
 '     Dim proximaLinha As Long
+'     Dim ultimaOcupada As Long
+'     Dim linha As Long
+'     Dim coluna As Long
+'     Dim linhaOcupada As Boolean
+'     Dim estoqueValor As Double
 '
 '     Set ws = ThisWorkbook.Worksheets("Produtos")
 '
@@ -69,20 +78,71 @@ End Sub
 '         txtPreco.SetFocus
 '         Exit Sub
 '     End If
-'     If Not IsNumeric(txtEstoque.Value) Then
+'     If Trim$(CStr(txtEstoque.Value)) = "" Then
+'         MsgBox "Informe a quantidade de estoque.", vbExclamation
+'         txtEstoque.SetFocus
+'         Exit Sub
+'     End If
+'     If Not IsNumeric(Trim$(CStr(txtEstoque.Value))) Then
 '         MsgBox "Digite uma quantidade de estoque numerica.", vbExclamation
 '         txtEstoque.SetFocus
 '         Exit Sub
 '     End If
+'     estoqueValor = CDbl(Trim$(CStr(txtEstoque.Value)))
+'     If estoqueValor < 0 Then
+'         MsgBox "O estoque nao pode ser negativo.", vbExclamation
+'         txtEstoque.SetFocus
+'         Exit Sub
+'     End If
+'     If estoqueValor <> Fix(estoqueValor) Then
+'         MsgBox "Digite uma quantidade inteira de estoque.", vbExclamation
+'         txtEstoque.SetFocus
+'         Exit Sub
+'     End If
 '
-'     proximaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row + 1
-'     If proximaLinha < 2 Then proximaLinha = 2
+'     If CodigoJaExiste(Trim$(CStr(txtCodigo.Value))) Then
+'         MsgBox "Esse codigo ja esta cadastrado.", vbExclamation
+'         txtCodigo.SetFocus
+'         Exit Sub
+'     End If
+'
+'     ultimaOcupada = 1
+'     For coluna = 1 To 6
+'         ultimaOcupada = Application.Max(ultimaOcupada, ws.Cells(ws.Rows.Count, coluna).End(xlUp).Row)
+'     Next coluna
+'
+'     proximaLinha = 0
+'     For linha = 2 To ultimaOcupada
+'         If IsError(ws.Cells(linha, 1).Value) Then
+'             MsgBox "A celula A" & linha & " contem um erro. Corrija o codigo antes de cadastrar.", vbExclamation
+'             txtCodigo.SetFocus
+'             Exit Sub
+'         End If
+'         If Len(Trim$(CStr(ws.Cells(linha, 1).Value))) = 0 Then
+'             linhaOcupada = False
+'             For coluna = 2 To 6
+'                 If IsError(ws.Cells(linha, coluna).Value) Then
+'                     linhaOcupada = True
+'                 ElseIf Not IsEmpty(ws.Cells(linha, coluna).Value) Then
+'                     If Len(Trim$(CStr(ws.Cells(linha, coluna).Value))) > 0 Then linhaOcupada = True
+'                 End If
+'             Next coluna
+'             If linhaOcupada Then
+'                 MsgBox "A linha " & linha & " tem dados em B:F, mas o codigo em A esta vazio. Corrija essa linha antes de cadastrar.", vbExclamation, "Cadastro incompleto"
+'                 txtCodigo.SetFocus
+'                 Exit Sub
+'             End If
+'             proximaLinha = linha
+'             Exit For
+'         End If
+'     Next linha
+'     If proximaLinha = 0 Then proximaLinha = ultimaOcupada + 1
 '
 '     ws.Cells(proximaLinha, 1).Value = txtCodigo.Value
 '     ws.Cells(proximaLinha, 2).Value = txtDescricao.Value
 '     ws.Cells(proximaLinha, 3).Value = cboCategoria.Value
 '     ws.Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)
-'     ws.Cells(proximaLinha, 5).Value = CLng(txtEstoque.Value)
+'     ws.Cells(proximaLinha, 5).Value = CLng(estoqueValor)
 '     ws.Cells(proximaLinha, 6).Value = Date
 '     ws.Cells(proximaLinha, 4).NumberFormat = "R$ #,##0.00"
 '
@@ -123,9 +183,11 @@ Public Function CodigoJaExiste(ByVal codigo As String) As Boolean
     ultima = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row
 
     For linha = 2 To ultima
-        If StrComp(CStr(ws.Cells(linha, 1).Value), codigo, vbTextCompare) = 0 Then
-            CodigoJaExiste = True
-            Exit Function
+        If Not IsError(ws.Cells(linha, 1).Value) Then
+            If StrComp(CStr(ws.Cells(linha, 1).Value), codigo, vbTextCompare) = 0 Then
+                CodigoJaExiste = True
+                Exit Function
+            End If
         End If
     Next linha
 End Function

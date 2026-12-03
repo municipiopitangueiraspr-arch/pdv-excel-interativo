@@ -654,7 +654,7 @@ export const mod2 = {
       porQue: 'Sem validação, uma linha em branco entra na planilha e o preço vira texto. Corrigir depois custa mais do que impedir agora.',
       paragrafos: [
         'O botão Salvar vai fazer cinco verificações antes de escrever qualquer coisa: Código, Descrição, Categoria, Preço e Estoque. Se uma falhar, o formulário avisa, devolve o cursor ao campo e sai do procedimento com **Exit Sub** — nada é gravado.',
-        'Só depois de passar pelas cinco é que o código procura a próxima linha livre. A expressão **Cells(Rows.Count, "A").End(xlUp).Row** desce até o fim da coluna A e sobe até o último preenchido; somando 1, você tem a linha seguinte.',
+        'Só depois das validações e da busca de duplicidade o código examina A:F. Ele reaproveita a primeira linha realmente vazia; se encontrar B:F preenchidas com o código A vazio, interrompe e orienta a corrigir, sem sobrescrever dados.',
         'Preço e Estoque chegam como texto, porque vêm de caixas de texto. **CDbl** converte o preço; o estoque só é convertido com **CLng** depois de validar que é numérico, inteiro e não negativo. Isso impede arredondamento silencioso de frações.',
       ],
       lista: [
@@ -667,7 +667,108 @@ export const mod2 = {
           n: 1,
           acao: 'Cole o código completo do cmdSalvar_Click.',
           detalhe: 'Volte ao formulário em modo de design, dê dois cliques no botão **Salvar** e substitua o que vier por este bloco.',
-          codigo: 'Private Sub cmdSalvar_Click()\n    Dim ws As Worksheet\n    Dim proximaLinha As Long\n    Set ws = ThisWorkbook.Worksheets("Produtos")\n    If Trim(txtCodigo.Value) = "" Then\n        MsgBox "Informe o código do produto.", vbExclamation\n        txtCodigo.SetFocus\n        Exit Sub\n    End If\n    If Trim(txtDescricao.Value) = "" Then\n        MsgBox "Informe a descrição do produto.", vbExclamation\n        txtDescricao.SetFocus\n        Exit Sub\n    End If\n    If cboCategoria.Value = "" Then\n        MsgBox "Selecione uma categoria.", vbExclamation\n        cboCategoria.SetFocus\n        Exit Sub\n    End If\n    If Not IsNumeric(txtPreco.Value) Then\n        MsgBox "Digite um preço numérico.", vbExclamation\n        txtPreco.SetFocus\n        Exit Sub\n    End If\n    If Not IsNumeric(txtEstoque.Value) Then\n        MsgBox "Digite uma quantidade de estoque numérica.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    If CDbl(txtEstoque.Value) < 0 Then\n        MsgBox "O estoque não pode ser negativo.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    If CDbl(txtEstoque.Value) <> Fix(CDbl(txtEstoque.Value)) Then\n        MsgBox "Digite uma quantidade inteira de estoque.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    proximaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row + 1\n    If proximaLinha < 2 Then proximaLinha = 2\n    ws.Cells(proximaLinha, 1).Value = txtCodigo.Value\n    ws.Cells(proximaLinha, 2).Value = txtDescricao.Value\n    ws.Cells(proximaLinha, 3).Value = cboCategoria.Value\n    ws.Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)\n    ws.Cells(proximaLinha, 5).Value = CLng(txtEstoque.Value)\n    ws.Cells(proximaLinha, 6).Value = Date\n    ws.Cells(proximaLinha, 4).NumberFormat = "R$ #,##0.00"\n    MsgBox "Produto cadastrado com sucesso!", vbInformation\n    Call LimparCampos\nEnd Sub',
+          codigo: `Private Sub cmdSalvar_Click()
+    Dim ws As Worksheet
+    Dim proximaLinha As Long
+    Dim ultimaOcupada As Long
+    Dim linha As Long
+    Dim coluna As Long
+    Dim linhaOcupada As Boolean
+    Dim estoqueValor As Double
+
+    Set ws = ThisWorkbook.Worksheets(\"Produtos\")
+
+    If Trim(txtCodigo.Value) = \"\" Then
+        MsgBox \"Informe o codigo do produto.\", vbExclamation
+        txtCodigo.SetFocus
+        Exit Sub
+    End If
+    If Trim(txtDescricao.Value) = \"\" Then
+        MsgBox \"Informe a descricao do produto.\", vbExclamation
+        txtDescricao.SetFocus
+        Exit Sub
+    End If
+    If cboCategoria.Value = \"\" Then
+        MsgBox \"Selecione uma categoria.\", vbExclamation
+        cboCategoria.SetFocus
+        Exit Sub
+    End If
+    If Not IsNumeric(txtPreco.Value) Then
+        MsgBox \"Digite um preco numerico.\", vbExclamation
+        txtPreco.SetFocus
+        Exit Sub
+    End If
+    If Trim$(CStr(txtEstoque.Value)) = \"\" Then
+        MsgBox \"Informe a quantidade de estoque.\", vbExclamation
+        txtEstoque.SetFocus
+        Exit Sub
+    End If
+    If Not IsNumeric(Trim$(CStr(txtEstoque.Value))) Then
+        MsgBox \"Digite uma quantidade de estoque numerica.\", vbExclamation
+        txtEstoque.SetFocus
+        Exit Sub
+    End If
+    estoqueValor = CDbl(Trim$(CStr(txtEstoque.Value)))
+    If estoqueValor < 0 Then
+        MsgBox \"O estoque nao pode ser negativo.\", vbExclamation
+        txtEstoque.SetFocus
+        Exit Sub
+    End If
+    If estoqueValor <> Fix(estoqueValor) Then
+        MsgBox \"Digite uma quantidade inteira de estoque.\", vbExclamation
+        txtEstoque.SetFocus
+        Exit Sub
+    End If
+
+    If CodigoJaExiste(Trim$(CStr(txtCodigo.Value))) Then
+        MsgBox \"Esse codigo ja esta cadastrado.\", vbExclamation
+        txtCodigo.SetFocus
+        Exit Sub
+    End If
+
+    ultimaOcupada = 1
+    For coluna = 1 To 6
+        ultimaOcupada = Application.Max(ultimaOcupada, ws.Cells(ws.Rows.Count, coluna).End(xlUp).Row)
+    Next coluna
+
+    proximaLinha = 0
+    For linha = 2 To ultimaOcupada
+        If IsError(ws.Cells(linha, 1).Value) Then
+            MsgBox \"A celula A\" & linha & \" contem um erro. Corrija o codigo antes de cadastrar.\", vbExclamation
+            txtCodigo.SetFocus
+            Exit Sub
+        End If
+        If Len(Trim$(CStr(ws.Cells(linha, 1).Value))) = 0 Then
+            linhaOcupada = False
+            For coluna = 2 To 6
+                If IsError(ws.Cells(linha, coluna).Value) Then
+                    linhaOcupada = True
+                ElseIf Not IsEmpty(ws.Cells(linha, coluna).Value) Then
+                    If Len(Trim$(CStr(ws.Cells(linha, coluna).Value))) > 0 Then linhaOcupada = True
+                End If
+            Next coluna
+            If linhaOcupada Then
+                MsgBox \"A linha \" & linha & \" tem dados em B:F, mas o codigo em A esta vazio. Corrija essa linha antes de cadastrar.\", vbExclamation, \"Cadastro incompleto\"
+                txtCodigo.SetFocus
+                Exit Sub
+            End If
+            proximaLinha = linha
+            Exit For
+        End If
+    Next linha
+    If proximaLinha = 0 Then proximaLinha = ultimaOcupada + 1
+
+    ws.Cells(proximaLinha, 1).Value = txtCodigo.Value
+    ws.Cells(proximaLinha, 2).Value = txtDescricao.Value
+    ws.Cells(proximaLinha, 3).Value = cboCategoria.Value
+    ws.Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)
+    ws.Cells(proximaLinha, 5).Value = CLng(estoqueValor)
+    ws.Cells(proximaLinha, 6).Value = Date
+    ws.Cells(proximaLinha, 4).NumberFormat = \"R$ #,##0.00\"
+
+    MsgBox \"Produto cadastrado com sucesso!\", vbInformation
+    Call LimparCampos
+End Sub`,
           conferir: 'O procedimento cmdSalvar_Click existe no formulário, sem linha vermelha, e o final tem End Sub.',
           erros: [
             {
@@ -747,9 +848,9 @@ export const mod2 = {
         {
           n: 4,
           acao: 'Escreva as validações numéricas.',
-          detalhe: 'O preço precisa ser numérico. Para o estoque, além de IsNumeric, o código recusa valores negativos e frações antes de converter com CLng; por isso 2,5 não é arredondado silenciosamente.',
-          codigo: 'If Not IsNumeric(txtPreco.Value) Then\n    MsgBox "Digite um preço numérico.", vbExclamation\n    txtPreco.SetFocus\n    Exit Sub\nEnd If\n\nIf Not IsNumeric(txtEstoque.Value) Then\n    MsgBox "Digite uma quantidade de estoque numérica.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nIf CDbl(txtEstoque.Value) < 0 Then\n    MsgBox "O estoque não pode ser negativo.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nIf CDbl(txtEstoque.Value) <> Fix(CDbl(txtEstoque.Value)) Then\n    MsgBox "Digite uma quantidade inteira de estoque.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If',
-          conferir: 'Preço aceita número conforme a configuração regional; estoque aceita somente inteiro não negativo. Teste 2,5 e -1: ambos devem ser recusados.',
+          detalhe: 'O preço precisa ser numérico. Estoque vazio, não numérico, negativo ou fracionário é recusado antes de CLng; a conversão com CDbl respeita a configuração regional. Antes de gravar, CodigoJaExiste impede códigos duplicados e devolve o foco a txtCodigo.',
+          codigo: 'If Not IsNumeric(txtPreco.Value) Then\n    MsgBox "Digite um preço numérico.", vbExclamation\n    txtPreco.SetFocus\n    Exit Sub\nEnd If\n\nIf Trim$(CStr(txtEstoque.Value)) = "" Then\n    MsgBox "Informe a quantidade de estoque.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nIf Not IsNumeric(Trim$(CStr(txtEstoque.Value))) Then\n    MsgBox "Digite uma quantidade de estoque numérica.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nestoqueValor = CDbl(Trim$(CStr(txtEstoque.Value)))\nIf estoqueValor < 0 Then\n    MsgBox "O estoque não pode ser negativo.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nIf estoqueValor <> Fix(estoqueValor) Then\n    MsgBox "Digite uma quantidade inteira de estoque.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If',
+          conferir: 'Preço aceita número conforme a configuração regional. Estoque vazio, texto, 2,5 e -1 são recusados antes de CLng; inteiro não negativo é aceito. CodigoJaExiste é chamado antes de gravar e, em duplicidade, avisa, foca txtCodigo e sai sem gravar.',
           erros: [
             {
               sintoma: 'Digitei 3,50 e apareceu "Digite um preço numérico"',
@@ -765,27 +866,27 @@ export const mod2 = {
               causa: 'A conversão com CDbl não foi aplicada antes de gravar.',
               solucao: [
                 'Confira a linha da coluna 4: deve ter **CDbl(txtPreco.Value)**.',
-                'Confira a coluna 5: deve ter **CLng(txtEstoque.Value)**.',
+                'Confira a coluna 5: deve ter **CLng(estoqueValor)**, depois das validações.',
                 'Salve e cadastre um produto de teste.',
               ],
             },
           ],
-          dica: 'Como as frações são recusadas antes da conversão, CLng grava o inteiro sem arredondar uma quantidade inválida.',
+          dica: 'CDbl interpreta o texto numérico segundo a configuração regional; como vazios, negativos e frações são recusados antes da conversão final, CLng não arredonda quantidade inválida.',
         },
         {
           n: 5,
           acao: 'Grave o registro na próxima linha livre.',
-          detalhe: 'Depois das validações, o código calcula proximaLinha, protege contra a linha 1 e escreve as seis colunas. A última linha aplica o formato de moeda na coluna do preço.',
-          codigo: 'proximaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row + 1\nIf proximaLinha < 2 Then proximaLinha = 2\nws.Cells(proximaLinha, 1).Value = txtCodigo.Value\nws.Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)\nws.Cells(proximaLinha, 4).NumberFormat = "R$ #,##0.00"',
-          conferir: 'Você entende que End(xlUp) sobe até o último código preenchido e que o + 1 evita sobrescrever o registro anterior.',
+          detalhe: 'Depois das validações, CodigoJaExiste verifica o código antes de qualquer gravação. A rotina localiza a última ocupação em A:F; se A estiver vazia mas B:F tiver dados, para com uma orientação. Caso contrário, usa uma linha vazia ou a seguinte ao último conteúdo e grava as seis colunas.',
+          codigo: "    ultimaOcupada = 1\n    For coluna = 1 To 6\n        ultimaOcupada = Application.Max(ultimaOcupada, ws.Cells(ws.Rows.Count, coluna).End(xlUp).Row)\n    Next coluna\n\n    proximaLinha = 0\n    For linha = 2 To ultimaOcupada\n        If IsError(ws.Cells(linha, 1).Value) Then\n            MsgBox \"A celula A\" & linha & \" contem um erro. Corrija o codigo antes de cadastrar.\", vbExclamation\n            txtCodigo.SetFocus\n            Exit Sub\n        End If\n        If Len(Trim$(CStr(ws.Cells(linha, 1).Value))) = 0 Then\n            linhaOcupada = False\n            For coluna = 2 To 6\n                If IsError(ws.Cells(linha, coluna).Value) Then\n                    linhaOcupada = True\n                ElseIf Not IsEmpty(ws.Cells(linha, coluna).Value) Then\n                    If Len(Trim$(CStr(ws.Cells(linha, coluna).Value))) > 0 Then linhaOcupada = True\n                End If\n            Next coluna\n            If linhaOcupada Then\n                MsgBox \"A linha \" & linha & \" tem dados em B:F, mas o codigo em A esta vazio. Corrija essa linha antes de cadastrar.\", vbExclamation, \"Cadastro incompleto\"\n                txtCodigo.SetFocus\n                Exit Sub\n            End If\n            proximaLinha = linha\n            Exit For\n        End If\n    Next linha\n    If proximaLinha = 0 Then proximaLinha = ultimaOcupada + 1",
+          conferir: 'A busca considera ocupação em A:F, detecta código vazio com dados nas outras colunas e não grava sobre essas linhas.',
           erros: [
             {
-              sintoma: 'O novo produto substitui o anterior',
-              causa: 'A coluna A está vazia nos registros antigos, então End(xlUp) sempre para na linha 1.',
+              sintoma: 'O cadastro encontra uma linha com código vazio e outros dados',
+              causa: 'Há conteúdo em B:F sem código na coluna A; a rotina bloqueia a gravação para evitar sobrescrever ou perpetuar o registro incompleto.',
               solucao: [
-                'Confira se todos os registros têm Código na coluna A.',
-                'Corrija a próxima linha manualmente se precisar.',
-                'Mantenha Código em A1 e sempre preenchido nas linhas seguintes.',
+                'Confira a linha indicada pela mensagem.',
+                'Recupere o código correto ou mova os dados para o registro certo.',
+                'Tente salvar novamente somente depois que a linha estiver consistente.',
               ],
             },
             {
@@ -823,10 +924,12 @@ export const mod2 = {
         itens: [
           'Salvar com todos os campos vazios mostra "Informe o código do produto"',
           'Preço com letras é recusado com mensagem própria',
+          'Código duplicado mostra aviso, foca txtCodigo e não grava',
           'Estoque 2,5 e estoque negativo são recusados sem gravar; um inteiro não negativo é aceito',
           'Um cadastro completo cria a linha 2 na aba Produtos',
           'O preço fica com formato de moeda',
           'Os campos são limpos depois de salvar',
+          'Uma linha A vazia com dados em B:F é apontada e nunca sobrescrita',
         ],
       },
     },
@@ -1146,7 +1249,7 @@ export const mod2 = {
     },
     {
       nome: 'modPDV_Modulo2.bas',
-      descricao: 'Macros e eventos do módulo prontos para importar no editor VBA.',
+      descricao: 'Importe o .bas uma vez para criar apenas o módulo padrão; ele não cria o frmCadastroProdutos nem seus 13 controles/eventos. Crie o formulário, cole cada evento no código dele e salve como .xlsm. Revisão estática; ainda não compilado nem executado no Excel.',
       arquivo: 'downloads/modPDV_Modulo2.bas',
       tipo: 'bas',
     },

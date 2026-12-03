@@ -238,6 +238,7 @@ export const mod1 = {
       paragrafos: [
         'Enquanto a gravação está ativa, o Excel registra cada ação compatível que você faz. No fim, ele gera o código sozinho. É assim que muita gente descobre, por exemplo, qual é o comando para formatar uma célula.',
         'O limite: o gravador registra **ações**, não **decisões**. Ele não cria "se o preço for maior que 10, avise". Para isso você edita o código depois — que é exatamente o próximo passo.',
+        'Este é o caminho didático canônico: gravar e digitar as macros nos passos do roteiro. O arquivo **modPDV_Modulo1.bas** é um módulo completo opcional para quem preferir importar o conjunto pronto; **não o importe junto com a digitação das mesmas macros**, pois isso cria procedimentos duplicados.',
       ],
       passos: [
         {
@@ -722,7 +723,7 @@ export const mod1 = {
         'Os cinco textos estão legíveis, centralizados e alinhados',
         'O Painel de Seleção mostra btnProdutos, btnVendas, btnRelatorios, btnUsuarios e btnConfiguracoes',
       ],
-      dica: 'Se o Painel de Seleção estiver vazio, confirme que você está na aba PDV.',
+      dica: 'Se o Painel de Seleção estiver vazio, confirme que você está na aba PDV. No módulo .bas opcional, ConferirBotoes verifica os cinco nomes internos e suas macros; se PDV estiver ausente, a rotina orienta a corrigir o nome.',
     },
     {
       id: 'm1.p2',
@@ -782,7 +783,7 @@ export const mod1 = {
     },
     {
       nome: 'modPDV_Modulo1.bas',
-      descricao: 'As macros do módulo 1 prontas para importar no editor VBA.',
+      descricao: 'Módulo completo opcional pronto para importar; ConferirBotoes valida Shapes e macros. Não importar junto com a digitação manual das mesmas macros. Revisão estática; ainda não compilado nem executado no Excel.',
       arquivo: 'downloads/modPDV_Modulo1.bas',
       tipo: 'bas',
     },

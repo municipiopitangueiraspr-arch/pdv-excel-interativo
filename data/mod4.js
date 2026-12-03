@@ -186,11 +186,11 @@ export const mod4 = {
             },
             {
               sintoma: 'O arquivo abre sem nenhuma aba visível e sem mensagem de erro',
-              causa: 'O On Error Resume Next engoliu o erro 9 e o código pulou as linhas seguintes em silêncio.',
+              causa: 'Uma aba necessária está ausente ou renomeada; a validação agora lista os nomes antes de alterar visibilidade.',
               solucao: [
-                'Comente temporariamente a linha On Error Resume Next.',
-                'Rode o código e leia qual nome o VBA acusou.',
-                'Crie ou renomeie a aba e devolva o tratamento de erro.',
+                'Leia a lista de abas ausentes exibida pela rotina.',
+                'Crie ou renomeie cada aba exatamente como indicada.',
+                'Rode novamente; a validação ocorre antes de qualquer alteração.',
               ],
             },
           ],
@@ -199,7 +199,7 @@ export const mod4 = {
         {
           n: 2,
           acao: 'Desbloqueie a área de entrada da aba Produtos.',
-          detalhe: 'Abra Produtos, selecione a faixa onde o UserForm do módulo 2 grava os cadastros (por exemplo **A2:H500**), pressione **CTRL + 1** → guia **Proteção** → **desmarque Bloqueado** → OK. As células fora da faixa continuam bloqueadas.',
+          detalhe: 'Abra Produtos, selecione a faixa onde o UserForm do módulo 2 grava os cadastros (por exemplo **A2:F500**), pressione **CTRL + 1** → guia **Proteção** → **desmarque Bloqueado** → OK. As células fora da faixa continuam bloqueadas.',
           conferir: 'CTRL + 1 na faixa mostra Bloqueado desmarcado; numa célula qualquer fora dela, continua marcado.',
           erros: [
             {
@@ -633,7 +633,7 @@ export const mod4 = {
         {
           n: 5,
           acao: 'Ajuste a ordem de tabulação.',
-          detalhe: 'Selecione **txtUsuario** → TabIndex **0**. **txtSenha** → TabIndex **1**. **cmdEntrar** → 2. **cmdSair** → 3. Rode o formulário e teste com TAB.',
+          detalhe: 'Selecione **txtUsuario** → TabIndex **0**. **txtSenha** → TabIndex **1**. **cmdEntrar** → 2. **cmdSair** → 3. Rode o formulário e teste com TAB. O botão X do formulário cancela o acesso e fecha a pasta sem salvar.',
           conferir: 'O TAB pula de usuário para senha, depois Entrar, depois Sair.',
           erros: [
             {
@@ -650,8 +650,8 @@ export const mod4 = {
         {
           n: 6,
           acao: 'Execute o formulário sozinho.',
-          detalhe: 'Com o frmLogin selecionado no Project Explorer, pressione **F5**. A janela aparece. Digite nos campos, veja os asteriscos e feche pelo X.',
-          conferir: 'O formulário abre, aceita texto, esconde a senha e fecha pelo X.',
+          detalhe: 'Com o frmLogin selecionado no Project Explorer, pressione **F5**. A janela aparece. Digite nos campos e veja os asteriscos. Ao fechar pelo X, o evento de cancelamento fecha a pasta de trabalho sem salvar; faça este teste numa cópia descartável.',
+          conferir: 'O formulário abre, aceita texto e esconde a senha. O X fecha o arquivo de teste sem salvar; não deixa o workbook aberto sem passar pelo login.',
           erros: [
             {
               sintoma: 'F5 abre outra coisa ou mostra erro',
@@ -664,14 +664,14 @@ export const mod4 = {
             },
             {
               sintoma: 'Não consigo fechar o formulário',
-              causa: 'O botão X está desabilitado ou o form está em modo de desenho.',
+              causa: 'O X pode não estar visível no modo de desenho; em execução, o evento fecha o workbook sem salvar.',
               solucao: [
-                'Pressione ESC.',
-                'Se nada acontecer, clique no botão Redefinir do editor.',
+                'Se estiver em execução, confirme o aviso de fechamento sem salvar.',
+                'Se estiver no modo de desenho, pressione ESC ou use o botão Redefinir do editor.',
               ],
             },
           ],
-          dica: 'Um formulário sem código não faz nada além de existir. Isso é bom: você separa erro de tela de erro de lógica.',
+          dica: 'O X e o botão Sair cancelam a entrada e fecham a cópia de teste sem salvar. Não use o teste isolado numa pasta com alterações que queira manter.',
         },
       ],
       checkpoint: {
@@ -697,6 +697,7 @@ export const mod4 = {
       paragrafos: [
         'O código se divide em quatro rotinas pequenas: **PrepararAmbiente** deixa o arquivo no estado de antes do login, **RegistrarAcesso** grava no log, **AplicarAcesso** abre as abas do perfil e o clique do botão amarra tudo.',
         'Duas armadilhas aqui. A primeira: o código cita abas por nome — Inicio, Usuários, LogAcessos, Relatórios — e qualquer nome diferente gera erro 9. A segunda: estrutura protegida impede alterar a propriedade Visible, então toda rotina que mostra ou esconde aba começa desprotegendo e termina protegendo.',
+        '**Aviso de segurança:** este login, a senha gravada no código e as abas ocultas são apenas demonstração didática. Não protegem dados reais. Use somente credenciais e dados fictícios.',
       ],
       lista: [
         { titulo: 'Public', texto: 'Torna a variável visível para todos os módulos. UsuarioLogado precisa disso para o resto do sistema saber quem entrou.' },
@@ -708,16 +709,16 @@ export const mod4 = {
         {
           n: 1,
           acao: 'Insira o módulo padrão e declare as globais.',
-          detalhe: 'No Project Explorer, **Inserir → Módulo** → F4 → (Name) **modPDV**. No topo, cole as declarações abaixo. Option Explicit obriga a declarar toda variável — é o que transforma erro de digitação em aviso na hora da compilação.',
-          conferir: 'O módulo se chama modPDV e a primeira linha é Option Explicit.',
+          detalhe: 'Caminho didático: no Project Explorer, **Inserir → Módulo** → F4 → (Name) **modSeguranca** e cole as declarações. Alternativa: importe **modPDV_Modulo4.bas** uma única vez; ele já cria esse módulo com o código completo. Não importe e depois cole as mesmas rotinas, pois haverá duplicatas. Option Explicit obriga a declarar toda variável.',
+          conferir: 'Há um único módulo padrão chamado modSeguranca; na rota manual, a primeira linha é Option Explicit. O .bas importado já contém o módulo completo.',
           codigo: 'Option Explicit\n\nPublic UsuarioLogado As String\nPublic PerfilLogado As String\nPublic Const SENHA_ESTRUTURA As String = "PDV_E4#2026"',
           erros: [
             {
               sintoma: 'O VBA avisa que o nome já está em uso',
-              causa: 'Existe outro módulo chamado modPDV ou uma variável com o mesmo nome.',
+              causa: 'O .bas foi importado e depois foi criado outro módulo com o mesmo nome, ou há cópias duplicadas das rotinas.',
               solucao: [
-                'Renomeie o módulo novo para modPDV_Acesso.',
-                'Ou apague o módulo vazio que sobrou.',
+                'No Project Explorer, mantenha uma única cópia do módulo e das rotinas.',
+                'Se importou o .bas, não repita as rotinas manualmente.',
                 'Compile de novo com Depurar → Compilar VBAProject.',
               ],
             },
@@ -734,40 +735,40 @@ export const mod4 = {
         },
         {
           n: 2,
-          acao: 'Cole MostrarLogin e PrepararAmbiente.',
-          detalhe: 'Abaixo das declarações, cole as duas rotinas. PrepararAmbiente desprotege a estrutura, deixa só Inicio e Dashboard visíveis, esconde as abas técnicas e protege de novo. Ela depende da aba Inicio criada no bloco 2.',
+          acao: 'Cole MostrarLogin, AbaExiste e PrepararAmbiente.',
+          detalhe: 'Abaixo das declarações, cole MostrarLogin, a função auxiliar AbaExiste e PrepararAmbiente. A rotina valida todos os nomes, deixa as abas operacionais Inicio, Dashboard, Produtos, Vendas e Relatórios visíveis, oculta as administrativas e protege a estrutura novamente. Se faltar aba, informa os nomes antes de alterar visibilidade; em falha durante a operação, mostra o erro e tenta restaurar a proteção.',
           conferir: 'Depurar → Compilar VBAProject termina sem nenhuma linha destacada.',
-          codigo: 'Public Sub MostrarLogin()\n    frmLogin.Show\nEnd Sub\n\nPublic Sub PrepararAmbiente()\n    On Error Resume Next\n    ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA\n    ThisWorkbook.Worksheets("Inicio").Visible = xlSheetVisible\n    ThisWorkbook.Worksheets("Dashboard").Visible = xlSheetVisible\n    ThisWorkbook.Worksheets("Produtos").Visible = xlSheetVeryHidden\n    ThisWorkbook.Worksheets("Vendas").Visible = xlSheetVeryHidden\n    ThisWorkbook.Worksheets("Relatórios").Visible = xlSheetVeryHidden\n    ThisWorkbook.Worksheets("Usuários").Visible = xlSheetVeryHidden\n    ThisWorkbook.Worksheets("LogAcessos").Visible = xlSheetVeryHidden\n    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True\n    On Error GoTo 0\nEnd Sub',
+          codigo: "Public Sub MostrarLogin()\n    frmLogin.Show\nEnd Sub\n\nPrivate Function AbaExiste(ByVal nome As String) As Boolean\n    Dim ws As Worksheet\n    For Each ws In ThisWorkbook.Worksheets\n        If StrComp(ws.Name, nome, vbTextCompare) = 0 Then\n            AbaExiste = True\n            Exit Function\n        End If\n    Next ws\nEnd Function\n\nPublic Sub PrepararAmbiente()\n    Dim aba As Variant\n    Dim ausentes As String\n    Dim erroOriginal As String\n\n    For Each aba In Split(ABAS_OPERACAO & \",\" & ABAS_ADMIN, \",\")\n        If Not AbaExiste(Trim$(CStr(aba))) Then ausentes = ausentes & vbCrLf & \"- \" & Trim$(CStr(aba))\n    Next aba\n    If Len(ausentes) > 0 Then\n        MsgBox \"PrepararAmbiente não foi executado. Crie ou renomeie estas abas:\" & ausentes, vbExclamation, \"Abas necessárias\"\n        Exit Sub\n    End If\n\n    On Error GoTo Falha\n    ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA\n    ThisWorkbook.Worksheets(\"Inicio\").Activate\n    For Each aba In Split(ABAS_OPERACAO, \",\")\n        ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVisible\n    Next aba\n    For Each aba In Split(ABAS_ADMIN, \",\")\n        ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVeryHidden\n    Next aba\n    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True\n    Exit Sub\nFalha:\n    erroOriginal = \"Erro \" & Err.Number & \": \" & Err.Description\n    On Error GoTo FalhaReprotecao\n    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True\n    MsgBox \"PrepararAmbiente falhou: \" & erroOriginal & vbCrLf & \"A proteção da estrutura foi reaplicada; confira manualmente as abas visíveis.\", vbCritical, \"Falha na preparação\"\n    Exit Sub\nFalhaReprotecao:\n    MsgBox \"PrepararAmbiente falhou: \" & erroOriginal & vbCrLf & \"Também não foi possível reaplicar a proteção (\" & Err.Number & \": \" & Err.Description & \"). Proteja a estrutura manualmente antes de continuar.\", vbCritical, \"Falha de proteção\"\nEnd Sub",
           erros: [
             {
-              sintoma: 'Erro 9 — Subscrito fora do intervalo ao rodar',
-              causa: 'Alguma aba citada no código não existe com aquele nome exato. Na prática, quase sempre é a Inicio.',
+              sintoma: 'A rotina informa que faltam abas e não faz alterações',
+              causa: 'Uma aba listada no código está ausente ou foi renomeada; a validação ocorre antes da mudança de visibilidade.',
               solucao: [
-                'Crie a aba Inicio, mesmo vazia, como no bloco 2.',
-                'Confira os nomes Usuários (com acento) e Relatórios.',
-                'Rode de novo com o cursor dentro de PrepararAmbiente.',
+                'Leia a lista completa de abas ausentes apresentada pela rotina.',
+                'Crie ou renomeie as abas com os nomes exatos esperados, incluindo acentos.',
+                'Rode novamente PrepararAmbiente depois de conferir a lista.',
               ],
             },
             {
               sintoma: 'Erro 1004 — não é possível definir a propriedade Visible',
-              causa: 'A aba que está sendo ocultada é a aba ativa naquele momento.',
+              causa: 'O Excel recusou a alteração de visibilidade; a rotina já ativa Inicio, então confira a descrição exata do erro, a proteção da estrutura e os nomes das abas.',
               solucao: [
-                'Clique na aba Inicio antes de rodar.',
-                'Ou acrescente ThisWorkbook.Worksheets("Inicio").Activate logo após o Unprotect.',
-                'Rode de novo.',
+                'Anote o número e a descrição completos exibidos pelo tratamento de erro.',
+                'Confirme que a senha SENHA_ESTRUTURA está igual à usada para proteger a estrutura.',
+                'Verifique se Inicio permanece visível e, se necessário, ajuste as abas manualmente antes de testar novamente.',
               ],
             },
             {
               sintoma: 'Tudo some e o arquivo fica sem abas',
-              causa: 'O On Error Resume Next escondeu o erro 9 e as linhas seguintes foram puladas.',
+              causa: 'Uma aba requerida está ausente ou foi renomeada; a rotina deve informar isso antes de mudar a visibilidade.',
               solucao: [
-                'Comente a linha On Error Resume Next durante o teste.',
-                'Rode e leia o nome acusado.',
-                'Corrija o nome da aba e devolva o tratamento.',
+                'Leia a lista de abas ausentes exibida antes de qualquer alteração.',
+                'Crie ou renomeie cada aba com a grafia exata informada.',
+                'Se surgir outra falha, anote o número/descrição e siga a orientação de recuperação da proteção.',
               ],
             },
           ],
-          dica: 'On Error Resume Next é um analgésico: esconde a dor e o problema. Use só onde a falha é aceitável, como desproteger algo que talvez já esteja desprotegido.',
+          dica: 'Evite On Error Resume Next amplo. Valide nomes antes de alterar a estrutura; trate falhas com rótulos localizados e tente reaplicar a proteção. Se a recuperação falhar, proteja manualmente e teste visibilidade/proteção no Excel para Windows.',
         },
         {
           n: 3,
@@ -801,7 +802,7 @@ export const mod4 = {
           acao: 'Escreva AplicarAcesso com Select Case.',
           detalhe: 'A apostila usa If/Else: tudo que não é ADMIN cai no mesmo Else. Funciona com dois perfis e trava quando aparece um terceiro. Com **Select Case**, cada perfil tem seu bloco, o GERENTE entra sem gambiarra e o Case Else vira o padrão de quem não foi reconhecido.',
           conferir: 'O código compila e tem três casos: ADMIN, GERENTE e Else.',
-          codigo: 'Public Sub AplicarAcesso(ByVal perfil As String)\n    On Error Resume Next\n    ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA\n    ThisWorkbook.Worksheets("Inicio").Visible = xlSheetVisible\n    ThisWorkbook.Worksheets("Dashboard").Visible = xlSheetVisible\n    ThisWorkbook.Worksheets("Produtos").Visible = xlSheetVisible\n    ThisWorkbook.Worksheets("Vendas").Visible = xlSheetVisible\n    ThisWorkbook.Worksheets("Relatórios").Visible = xlSheetVisible\n    Select Case UCase(Trim(perfil))\n        Case "ADMIN"\n            ThisWorkbook.Worksheets("Usuários").Visible = xlSheetVisible\n            ThisWorkbook.Worksheets("LogAcessos").Visible = xlSheetVisible\n        Case "GERENTE"\n            ThisWorkbook.Worksheets("Usuários").Visible = xlSheetVeryHidden\n            ThisWorkbook.Worksheets("LogAcessos").Visible = xlSheetVisible\n        Case Else\n            ThisWorkbook.Worksheets("Usuários").Visible = xlSheetVeryHidden\n            ThisWorkbook.Worksheets("LogAcessos").Visible = xlSheetVeryHidden\n    End Select\n    ThisWorkbook.Worksheets("Dashboard").Activate\n    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True\n    On Error GoTo 0\nEnd Sub',
+          codigo: "Public Function AplicarAcesso(ByVal perfil As String) As Boolean\n    Dim aba As Variant\n    Dim ausentes As String\n    Dim erroOriginal As String\n\n    For Each aba In Split(ABAS_OPERACAO & \",\" & ABAS_ADMIN, \",\")\n        If Not AbaExiste(Trim$(CStr(aba))) Then ausentes = ausentes & vbCrLf & \"- \" & Trim$(CStr(aba))\n    Next aba\n    If Len(ausentes) > 0 Then\n        MsgBox \"AplicarAcesso não foi executado. Crie ou renomeie estas abas:\" & ausentes, vbExclamation, \"Abas necessárias\"\n        Exit Function\n    End If\n\n    On Error GoTo Falha\n    ThisWorkbook.Unprotect Password:=SENHA_ESTRUTURA\n    ThisWorkbook.Worksheets(\"Inicio\").Activate\n    For Each aba In Split(ABAS_OPERACAO, \",\")\n        ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVisible\n    Next aba\n    Select Case UCase$(Trim$(perfil))\n        Case \"ADMIN\"\n            For Each aba In Split(ABAS_ADMIN, \",\")\n                ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVisible\n            Next aba\n        Case \"GERENTE\"\n            ThisWorkbook.Worksheets(\"Versões\").Visible = xlSheetVisible\n            ThisWorkbook.Worksheets(\"Usuários\").Visible = xlSheetVeryHidden\n            ThisWorkbook.Worksheets(\"LogAcessos\").Visible = xlSheetVeryHidden\n        Case Else\n            For Each aba In Split(ABAS_ADMIN, \",\")\n                ThisWorkbook.Worksheets(Trim$(CStr(aba))).Visible = xlSheetVeryHidden\n            Next aba\n    End Select\n    ThisWorkbook.Worksheets(\"Inicio\").Activate\n    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True\n    AplicarAcesso = True\n    Exit Function\nFalha:\n    erroOriginal = \"Erro \" & Err.Number & \": \" & Err.Description\n    On Error GoTo FalhaReprotecao\n    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True\n    MsgBox \"AplicarAcesso falhou: \" & erroOriginal & vbCrLf & \"A proteção da estrutura foi reaplicada; confira manualmente as abas visíveis.\", vbCritical, \"Falha ao aplicar acesso\"\n    Exit Function\nFalhaReprotecao:\n    MsgBox \"AplicarAcesso falhou: \" & erroOriginal & vbCrLf & \"Também não foi possível reaplicar a proteção (\" & Err.Number & \": \" & Err.Description & \"). Proteja a estrutura manualmente antes de continuar.\", vbCritical, \"Falha de proteção\"\nEnd Function",
           erros: [
             {
               sintoma: 'O GERENTE vê as mesmas abas do operador',
@@ -835,15 +836,15 @@ export const mod4 = {
         {
           n: 5,
           acao: 'Programe o clique do botão Entrar.',
-          detalhe: 'Volte ao frmLogin, dê **dois cliques em cmdEntrar** e cole o procedimento. Ele normaliza a digitação, procura o usuário na tabela e produz três resultados: SUCESSO, RECUSADO e NAO ENCONTRADO.',
-          conferir: 'A janela de código aberta é a do frmLogin (título frmLogin (Código)), não a do módulo.',
-          codigo: 'Private Sub cmdEntrar_Click()\n    Dim ws As Worksheet\n    Dim ultimaLinha As Long\n    Dim linha As Long\n    Dim usuario As String\n    Dim senha As String\n    Dim perfil As String\n    Dim ativo As String\n    Dim encontrado As Boolean\n    usuario = UCase(Trim(txtUsuario.Value))\n    senha = CStr(txtSenha.Value)\n    If usuario = "" Then\n        lblStatus.Caption = "Digite o usuário."\n        txtUsuario.SetFocus\n        Exit Sub\n    End If\n    If senha = "" Then\n        lblStatus.Caption = "Digite a senha."\n        txtSenha.SetFocus\n        Exit Sub\n    End If\n    Set ws = ThisWorkbook.Worksheets("Usuários")\n    ultimaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row\n    For linha = 2 To ultimaLinha\n        If UCase(Trim(ws.Cells(linha, 1).Value)) = usuario Then\n            encontrado = True\n            perfil = UCase(Trim(ws.Cells(linha, 3).Value))\n            ativo = UCase(Trim(ws.Cells(linha, 4).Value))\n            If CStr(ws.Cells(linha, 2).Value) = senha And ativo = "SIM" Then\n                UsuarioLogado = usuario\n                PerfilLogado = perfil\n                RegistrarAcesso usuario, "SUCESSO", perfil\n                AplicarAcesso perfil\n                Unload Me\n                Exit Sub\n            End If\n        End If\n    Next linha\n    If encontrado Then\n        RegistrarAcesso usuario, "RECUSADO", perfil\n        lblStatus.Caption = "Senha incorreta ou usuário inativo."\n    Else\n        RegistrarAcesso usuario, "NAO ENCONTRADO", ""\n        lblStatus.Caption = "Usuário não cadastrado."\n    End If\n    txtSenha.Value = ""\n    txtSenha.SetFocus\nEnd Sub',
+          detalhe: 'Volte ao frmLogin, dê **dois cliques em cmdEntrar** e cole o procedimento. Ele normaliza a digitação, procura o usuário e produz três resultados. O acesso é liberado somente quando a configuração de abas não relata falha.',
+          conferir: 'A janela de código é a do frmLogin; se AplicarAcesso falhar, o formulário continua aberto e SUCESSO não é registrado.',
+          codigo: 'Private Sub cmdEntrar_Click()\n    Dim ws As Worksheet\n    Dim ultimaLinha As Long\n    Dim linha As Long\n    Dim usuario As String\n    Dim senha As String\n    Dim perfil As String\n    Dim ativo As String\n    Dim encontrado As Boolean\n    usuario = UCase(Trim(txtUsuario.Value))\n    senha = CStr(txtSenha.Value)\n    If usuario = "" Then\n        lblStatus.Caption = "Digite o usuário."\n        txtUsuario.SetFocus\n        Exit Sub\n    End If\n    If senha = "" Then\n        lblStatus.Caption = "Digite a senha."\n        txtSenha.SetFocus\n        Exit Sub\n    End If\n    Set ws = ThisWorkbook.Worksheets("Usuários")\n    ultimaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row\n    For linha = 2 To ultimaLinha\n        If UCase(Trim(ws.Cells(linha, 1).Value)) = usuario Then\n            encontrado = True\n            perfil = UCase(Trim(ws.Cells(linha, 3).Value))\n            ativo = UCase(Trim(ws.Cells(linha, 4).Value))\n            If CStr(ws.Cells(linha, 2).Value) = senha And ativo = "SIM" Then\n                UsuarioLogado = usuario\n                PerfilLogado = perfil\n                If Not AplicarAcesso(perfil) Then\n                    UsuarioLogado = ""\n                    PerfilLogado = ""\n                    lblStatus.Caption = "Não foi possível liberar o acesso. Revise a configuração e tente novamente."\n                    txtSenha.Value = ""\n                    txtSenha.SetFocus\n                    Exit Sub\n                End If\n                RegistrarAcesso usuario, "SUCESSO", perfil\n                Unload Me\n                Exit Sub\n            End If\n        End If\n    Next linha\n    If encontrado Then\n        RegistrarAcesso usuario, "RECUSADO", perfil\n        lblStatus.Caption = "Senha incorreta ou usuário inativo."\n    Else\n        RegistrarAcesso usuario, "NAO ENCONTRADO", ""\n        lblStatus.Caption = "Usuário não cadastrado."\n    End If\n    txtSenha.Value = ""\n    txtSenha.SetFocus\nEnd Sub',
           erros: [
             {
               sintoma: 'O clique não faz nada',
               causa: 'O código foi colado no módulo padrão, não no código do formulário.',
               solucao: [
-                'Apague o procedimento do modPDV.',
+                'Apague a cópia indevida do evento no módulo padrão modSeguranca.',
                 'Dê dois cliques em cmdEntrar no formulário e cole ali.',
                 'Confira o título da janela: frmLogin (Código).',
               ],
@@ -867,14 +868,14 @@ export const mod4 = {
               ],
             },
           ],
-          dica: 'A senha é a única comparação sem Trim. É proposital: senha com espaço no fim deve falhar. Usuário, perfil e status podem vir sujos da digitação e o código limpa.',
+          dica: 'AVISO: o login VBA, a senha embutida e as abas ocultas são apenas demonstração didática, não protegem dados reais. Use somente usuários e senhas fictícios. A senha é a única comparação sem Trim; isso é proposital.',
         },
         {
           n: 6,
           acao: 'Programe os eventos do formulário.',
           detalhe: 'No editor do frmLogin, use as listas do topo: à esquerda **UserForm**, à direita **Initialize** e depois **Activate**. Depois volte em cmdSair e dê dois cliques para criar o clique do botão Sair.',
           conferir: 'O formulário tem UserForm_Initialize, UserForm_Activate e cmdSair_Click.',
-          codigo: 'Private Sub UserForm_Initialize()\n    txtUsuario.Value = ""\n    txtSenha.Value = ""\n    lblStatus.Caption = "Informe suas credenciais."\nEnd Sub\n\nPrivate Sub UserForm_Activate()\n    txtUsuario.SetFocus\nEnd Sub\n\nPrivate Sub cmdSair_Click()\n    ThisWorkbook.Close SaveChanges:=False\nEnd Sub',
+          codigo: 'Private Sub UserForm_Initialize()\n    txtUsuario.Value = ""\n    txtSenha.Value = ""\n    lblStatus.Caption = "Informe suas credenciais."\nEnd Sub\n\nPrivate Sub UserForm_Activate()\n    txtUsuario.SetFocus\nEnd Sub\n\nPrivate Sub cmdSair_Click()\n    ThisWorkbook.Close SaveChanges:=False\nEnd Sub\n\nPrivate Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)\n    If CloseMode = vbFormControlMenu Then\n        Cancel = True\n        ThisWorkbook.Close SaveChanges:=False\n    End If\nEnd Sub',
           erros: [
             {
               sintoma: 'O status abre vazio',
@@ -906,16 +907,16 @@ export const mod4 = {
         {
           n: 7,
           acao: 'Faça o primeiro teste manual.',
-          detalhe: 'Ponha o cursor dentro de MostrarLogin e pressione **F5**. Digite ADMIN e ADM2026. Se o arquivo estiver protegido, PrepararAmbiente já desprotege e protege sozinho.',
+          detalhe: 'Ponha o cursor dentro de MostrarLogin e pressione **F5**. Digite ADMIN e ADM2026. Se o arquivo estiver protegido, PrepararAmbiente valida as abas antes de alterar a visibilidade e tenta reaplicar a proteção se houver falha.',
           conferir: 'O login fecha, o Dashboard aparece, Usuários e LogAcessos ficam visíveis e há uma linha SUCESSO no log.',
           erros: [
             {
               sintoma: 'Nada acontece depois de clicar em Entrar',
-              causa: 'Erro 9 engolido pelo On Error Resume Next: falta a aba Inicio.',
+              causa: 'A validação prévia encontrou uma aba necessária ausente ou renomeada.',
               solucao: [
                 'Crie a aba Inicio, sem acento.',
                 'Rode de novo.',
-                'Se persistir, comente o On Error Resume Next para ver o erro.',
+                'Leia a mensagem com a lista de abas ausentes, corrija os nomes e repita.',
               ],
             },
             {
@@ -934,7 +935,7 @@ export const mod4 = {
       checkpoint: {
         titulo: 'Código funcionando quando',
         itens: [
-          'O modPDV compila sem erro e tem as quatro rotinas públicas',
+          'O modSeguranca compila sem erro e tem as quatro rotinas públicas',
           'O clique em Entrar grava SUCESSO, RECUSADO ou NAO ENCONTRADO',
           'O ADMIN vê Usuários e LogAcessos; o OPERADOR não vê nenhuma das duas',
           'O botão Sair fecha sem salvar',
@@ -967,7 +968,7 @@ export const mod4 = {
           n: 1,
           acao: 'Cole Workbook_Open em EstaPasta_de_trabalho.',
           detalhe: 'No Project Explorer, dê **dois cliques em EstaPasta_de_trabalho**. Na lista da esquerda escolha **Workbook** e na da direita **Open** — o Sub aparece sozinho. Cole o corpo.',
-          conferir: 'O código está no módulo da pasta, acima ou abaixo de qualquer outro evento, e não no modPDV.',
+          conferir: 'O código está no módulo da pasta, acima ou abaixo de qualquer outro evento, e não no modSeguranca.',
           codigo: 'Private Sub Workbook_Open()\n    Application.ScreenUpdating = False\n    PrepararAmbiente\n    frmLogin.Show\n    Application.ScreenUpdating = True\nEnd Sub',
           erros: [
             {
@@ -1177,7 +1178,7 @@ export const mod4 = {
       titulo: 'A aba que não quer sumir',
       enunciado: 'Este procedimento deveria esconder a aba Usuários de quem não é ADMIN, mas estoura erro 1004. Clique na linha culpada.',
       linhas: [
-        { texto: 'Public Sub AplicarAcesso(ByVal perfil As String)', erro: false },
+        { texto: 'Public Function AplicarAcesso(ByVal perfil As String) As Boolean', erro: false },
         { texto: '    ThisWorkbook.Worksheets("Dashboard").Visible = xlSheetVisible', erro: false },
         { texto: '    If perfil = "ADMIN" Then', erro: false },
         { texto: '        ThisWorkbook.Worksheets("Usuários").Visible = xlSheetVisible', erro: false },
@@ -1185,7 +1186,7 @@ export const mod4 = {
         { texto: '        ThisWorkbook.Worksheets("Usuários").Visible = xlSheetVeryHidden', erro: true, porque: 'A estrutura da pasta está protegida neste ponto. Com Structure:=True, alterar Visible dá erro 1004 — o Unprotect precisa vir antes de qualquer mudança de visibilidade, e o Protect só no fim.' },
         { texto: '    End If', erro: false },
         { texto: '    ThisWorkbook.Protect Password:=SENHA_ESTRUTURA, Structure:=True', erro: false },
-        { texto: 'End Sub', erro: false },
+        { texto: 'End Function', erro: false },
       ],
       explicacao: 'A ordem é sempre: **desproteger a estrutura, mexer na visibilidade, proteger de novo**. Se a proteção vier primeiro, o código até roda quando está solto no editor, mas quebra quando o arquivo é reaberto protegido.',
     },
@@ -1224,17 +1225,17 @@ export const mod4 = {
       requisitos: [
         'A aba se chama Inicio, sem acento e sem espaço',
         'Ela é a primeira da esquerda e não tem conteúdo ainda',
-        'PrepararAmbiente roda com o cursor dentro do procedimento, sem mensagem de erro',
+        'PrepararAmbiente valida as abas e roda sem erro; ausências são listadas antes de qualquer mudança',
         'Depois de reabrir o arquivo, o login continua aparecendo',
       ],
-      dica: 'Teste também o nome errado de propósito: renomeie para Início e rode de novo. Você vai ver o erro 9 ou, pior, o arquivo abrir sem aba nenhuma por causa do On Error Resume Next.',
+      dica: 'Teste também o nome errado de propósito: renomeie para Início e rode de novo. A rotina deve listar a aba ausente e sair antes de alterar a visibilidade; depois restaure Inicio.',
     },
     {
       id: 'm4.p2',
       titulo: 'Proteger sem quebrar o cadastro',
       enunciado: 'Proteja a aba Produtos com planilha2026 e garanta que o cadastro do módulo 2 continua gravando. Depois desproteja e proteja de novo para confirmar a ordem.',
       requisitos: [
-        'A faixa de entrada (por exemplo A2:H500) está desbloqueada antes da proteção',
+        'A faixa de entrada A2:F500 está desbloqueada antes da proteção',
         'A aba está protegida com planilha2026',
         'O cadastro grava um produto novo com a aba protegida',
         'A planilha continua protegida depois da gravação',
@@ -1290,7 +1291,7 @@ export const mod4 = {
     },
     {
       nome: 'modPDV_Modulo4.bas',
-      descricao: 'Módulo com as declarações, PrepararAmbiente, RegistrarAcesso e AplicarAcesso em Select Case, pronto para importar.',
+      descricao: 'Módulo padrão modSeguranca com rotinas de acesso e instruções para frmLogin/ThisWorkbook. O login e a senha embutida são demonstração didática, não proteção de dados reais; use dados fictícios. Revisão estática; ainda não compilado nem executado no Excel.',
       arquivo: 'downloads/modPDV_Modulo4.bas',
       tipo: 'bas',
     },

@@ -1273,7 +1273,7 @@ export const mod3 = {
     },
     {
       nome: 'modPDV_Modulo3.bas',
-      descricao: 'Módulo de apoio com AtualizarRelatorios, ConferirBase e ConferirTotal: o botão do dashboard e as duas conferências que mostram se a Tabela Dinâmica está lendo a base certa.',
+      descricao: 'Módulo opcional com AtualizarRelatorios, ConferirBase e ConferirTotal. Valida a aba Vendas e cabeçalhos com orientação acionável; confere registros em A:J e soma Total (H). Os arquivos distribuídos não têm consultas/conexões assíncronas; se adicionar uma, aguarde-a terminar antes de considerar a atualização concluída. Revisão estática; ainda não compilado nem executado no Excel.',
       arquivo: 'downloads/modPDV_Modulo3.bas',
       tipo: 'bas',
     },
