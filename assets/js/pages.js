@@ -164,15 +164,19 @@ export function moduloPage(id) {
       </div>
     </div>`).join('');
 
-  const videos = (mod.videos || []).map((v) => `
+  const videos = (mod.videos || []).map((v) => {
+    const busca = /results\?search_query=/.test(v.url);
+    return `
     <a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
       <span class="play"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
       <div style="flex:1;min-width:0">
         <h4>${esc(v.titulo)}</h4>
         <p>${esc(v.canal)} · ${esc(v.nota)}</p>
+        ${busca ? '<p class="small muted">Abre uma busca no YouTube com o tema já escrito: escolha um dos primeiros resultados.</p>' : ''}
       </div>
       <span class="trecho">${esc(v.trecho)}</span>
-    </a>`).join('');
+    </a>`;
+  }).join('');
 
   const desafio = mod.desafio ? `
     <section class="section" id="desafio">
@@ -244,7 +248,7 @@ export function moduloPage(id) {
         </section>` : ''}
 
         ${videos ? `<section class="section" id="videos">
-          <div class="section-head"><div><h2>Vídeos de apoio</h2><p>Opcionais. A apostila interativa continua sendo a referência principal.</p></div></div>
+          <div class="section-head"><div><h2>Vídeos de apoio</h2><p>Opcionais. A apostila interativa continua sendo a referência principal — e cada link abre a busca do tema no YouTube, para você assistir ao vídeo mais recente.</p></div></div>
           <div class="videos">${videos}</div>
         </section>` : ''}
 

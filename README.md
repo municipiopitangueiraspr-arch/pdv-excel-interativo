@@ -12,6 +12,20 @@ Ao lado da prática ficam as atividades de tela (quiz, ligar colunas, achar o er
 
 Não há senha individual. O aluno digita o nome e o código da turma; o progresso fica registrado no Supabase e o professor acompanha o painel em `#/professor`.
 
+A turma piloto já existe com o código **PDV2026**. O painel do professor usa o mesmo código e a senha **PDV2026** — troque antes de abrir para os alunos:
+
+```sql
+update config set valor = 'SUA_NOVA_SENHA' where chave = 'senha_professor';
+```
+
+Para criar outra turma, insira uma linha em `turmas` com um `codigo` novo.
+
+## Publicação
+
+O site está no GitHub Pages, servido pela branch `gh-pages`. O workflow `.github/workflows/pages.yml` copia `main` para `gh-pages` a cada push, então basta trabalhar na `main`.
+
+Endereço: <https://municipiopitangueiraspr-arch.github.io/pdv-excel-interativo/>
+
 ## Estrutura
 
 ```
