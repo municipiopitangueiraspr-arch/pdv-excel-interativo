@@ -56,7 +56,10 @@ function initQuiz(root) {
         acertos = 1;
         btn.classList.add('correct');
         fb.className = 'feedback show ok';
-        fb.innerHTML = `<strong>Isso.</strong> ${md(alt.feedback || atv.explicacao || '')}`;
+        const texto = alt.feedback || atv.explicacao || '';
+        // Alguns feedbacks já começam com "Isso." — nesse caso o prefixo não entra.
+        const jaTemPrefixo = /^(isso|exato|certo|correto)\b/i.test(texto.trim());
+        fb.innerHTML = jaTemPrefixo ? md(texto) : `<strong>Isso.</strong> ${md(texto)}`;
       } else {
         btn.classList.add('wrong');
         fb.className = 'feedback show no';
