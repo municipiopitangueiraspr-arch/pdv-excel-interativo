@@ -1,4 +1,4 @@
-import { modulos, getModulo } from '../../data/modulos.js?v=20261203-authflow2';
+import { modulos, getModulo } from '../../data/modulos.js?v=20261203-contents-v1';
 import { esc, toast, abrirModal, fecharModal, iniciais } from './ui.js?v=20261203-authflow2';
 import { initAtividades } from './activities.js?v=20261203-authflow2';
 import {
