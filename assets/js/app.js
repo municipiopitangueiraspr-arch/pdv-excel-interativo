@@ -4,7 +4,7 @@ import { initAtividades } from './activities.js?v=20261203-authflow2';
 import {
   home, entrada, loginProfessor, moduloPage, duvidas, renderResultados, glossarioPage,
   professor, renderGestao, renderPainel, naoEncontrado,
-} from './pages.js?v=20261203-pilot-catalog';
+} from './pages.js?v=20261203-contents-v1';
 import {
   getAluno, getVisitante, entrarComoVisitante, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
 } from './state.js?v=20261203-pilot-catalog';
