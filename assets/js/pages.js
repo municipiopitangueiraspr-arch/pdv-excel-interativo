@@ -44,7 +44,7 @@ export function home() {
       <div class="hero-actions">
         ${aluno
           ? `<a class="btn btn-primary btn-lg" href="#/m/${proximo.id}">${continuar ? 'Continuar de onde parei' : 'Começar o curso'} →</a>`
-          : `<button class="btn btn-primary btn-lg" id="btn-entrar">Entrar na turma →</button>`}
+          : `<a class="btn btn-primary btn-lg" href="#/m/m1">Começar o curso →</a>`}
         <a class="btn btn-ghost btn-lg" href="#/duvidas">Estou travado num passo</a>
       </div>
       <div class="hero-stats">
@@ -103,12 +103,12 @@ export function entrada() {
     <div class="entrada-card">
       <span class="eyebrow">PDV no Excel · acesso</span>
       <h1>Como você vai entrar?</h1>
-      <p class="lead">Escolha seu perfil para continuar. O aluno usa o nome e o código da turma; o professor usa seu e-mail e senha.</p>
+      <p class="lead">Escolha seu perfil para continuar. O aluno acessa o material diretamente; o professor usa seu e-mail e senha para abrir a gestão.</p>
       <div class="perfil-options">
-        <a class="perfil-option" href="#/entrar/aluno"><span class="perfil-icon">A</span><span><strong>Sou aluno</strong><small>Entrar no curso com nome e código da turma</small></span><span aria-hidden="true">→</span></a>
+        <a class="perfil-option" href="#/entrar/aluno"><span class="perfil-icon">A</span><span><strong>Sou aluno</strong><small>Acessar diretamente o material do curso</small></span><span aria-hidden="true">→</span></a>
         <a class="perfil-option" href="#/entrar/professor"><span class="perfil-icon prof">P</span><span><strong>Sou professor</strong><small>Entrar para gerir turmas e alunos</small></span><span aria-hidden="true">→</span></a>
       </div>
-      <p class="small muted" style="margin:18px 0 0">Para usar o conteúdo, entre com o acesso fornecido pelo professor.</p>
+      <p class="small muted" style="margin:18px 0 0">O progresso fica salvo neste navegador. Para acompanhar o avanço por aluno no painel, será necessário reativar uma identificação individual.</p>
     </div>
   </section>`;
 }

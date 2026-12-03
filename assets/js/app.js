@@ -2,11 +2,11 @@ import { modulos, getModulo } from '../../data/modulos.js?v=20261203-authflow2';
 import { esc, toast, abrirModal, fecharModal, iniciais } from './ui.js?v=20261203-authflow2';
 import { initAtividades } from './activities.js?v=20261203-authflow2';
 import {
-  home, entrada, loginAluno, loginProfessor, moduloPage, duvidas, renderResultados, glossarioPage,
+  home, entrada, loginProfessor, moduloPage, duvidas, renderResultados, glossarioPage,
   professor, renderGestao, renderPainel, naoEncontrado,
-} from './pages.js?v=20261203-authflow2';
+} from './pages.js?v=20261203-pilot-open';
 import {
-  getAluno, entrar, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
+  getAluno, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
 } from './state.js?v=20261203-authflow2';
 import { db } from './db.js?v=20261203-authflow2';
 import { getProfessor, loginProfessor as autenticarProfessor, logoutProfessor } from './auth.js?v=20261203-authflow2';
@@ -23,7 +23,7 @@ function parseRota() {
   if (p[0] === 'glossario') return { nome: 'glossario' };
   if (p[0] === 'professor') return { nome: 'professor' };
   if (p[0] === 'entrar' || p[0] === 'login') {
-    if (p[1] === 'aluno') return { nome: 'loginAluno' };
+    if (p[1] === 'aluno') return { nome: 'modulo', id: 'm1' };
     if (p[1] === 'professor') return { nome: 'loginProfessor' };
     return { nome: 'entrada' };
   }
@@ -37,7 +37,6 @@ function render() {
   let html = '';
   if (r.nome === 'home') html = professorLogado ? professor() : aluno ? home() : entrada();
   else if (r.nome === 'entrada') html = entrada();
-  else if (r.nome === 'loginAluno') html = loginAluno();
   else if (r.nome === 'loginProfessor') html = loginProfessor();
   else if (r.nome === 'modulo') html = moduloPage(r.id);
   else if (r.nome === 'duvidas') html = duvidas();
@@ -45,7 +44,7 @@ function render() {
   else if (r.nome === 'professor') html = professorLogado ? professor() : loginProfessor();
   else html = naoEncontrado();
 
-  if (!aluno && !professorLogado && !['home', 'entrada', 'loginAluno', 'loginProfessor', 'professor'].includes(r.nome)) html = entrada();
+  if (!aluno && !professorLogado && r.nome === 'professor') html = loginProfessor();
 
   app.innerHTML = html;
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -75,7 +74,7 @@ function atualizarTopbar() {
   const geral = progressoGeral(modulos);
   const circ = 2 * Math.PI * 15;
 
-  chip.hidden = !aluno;
+  chip.hidden = !!prof;
   document.getElementById('progress-txt').textContent = `${geral.pct}%`;
   const fill = document.getElementById('ring-fill');
   fill.setAttribute('stroke-dasharray', circ.toFixed(1));
@@ -156,32 +155,6 @@ function ligarEventos(rota) {
     });
   });
 
-  // formulário de entrada
-  const formEntrar = document.getElementById('form-entrar');
-  if (formEntrar) {
-    formEntrar.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nome = document.getElementById('in-nome').value;
-      const codigo = document.getElementById('in-codigo').value;
-      const erro = document.getElementById('erro-entrada');
-      erro.classList.remove('show');
-      try {
-        await entrar(codigo, nome);
-        await logoutProfessor();
-        toast('Pronto. Seu avanço vai ser salvo.');
-        location.hash = '#/m/m1';
-      } catch (ex) {
-        erro.textContent = /ALUNO_NAO_CADASTRADO/.test(ex.message) ? 'Esse nome não está cadastrado como aluno ativo nesta turma. Confira a grafia com o professor.'
-          : /TURMA_INATIVA/.test(ex.message) ? 'Esta turma está inativa. Fale com o professor.'
-          : /CURSO_NAO_VINCULADO/.test(ex.message) ? 'Sua turma ainda não tem um curso ativo vinculado. Fale com o professor.'
-          : /TURMA/.test(ex.message) ? 'Código de turma não encontrado. Confira com o professor.'
-          : /NOME/.test(ex.message) ? 'Digite o nome cadastrado pelo professor.'
-          : 'Não consegui conectar agora. Verifique a internet e tente de novo.';
-        erro.classList.add('show');
-      }
-    });
-  }
-
   document.getElementById('form-prof-login')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const erro = document.getElementById('erro-prof-login');
@@ -195,8 +168,6 @@ function ligarEventos(rota) {
       erro.classList.add('show');
     }
   });
-
-  document.getElementById('btn-entrar')?.addEventListener('click', () => { location.hash = '#/entrar'; });
 
   // busca de dúvidas
   const busca = document.getElementById('busca');

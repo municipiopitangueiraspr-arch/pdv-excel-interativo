@@ -10,11 +10,11 @@ Ao lado da prática ficam as atividades de tela (quiz, ligar colunas, achar o er
 
 ## Acesso
 
-Ao abrir o site, a pessoa escolhe entre aluno e professor. O aluno entra com o nome previamente cadastrado e o código da turma (não tem senha individual); o professor entra com e-mail e senha próprios. O conteúdo e o progresso do aluno são liberados quando o curso PDV está vinculado à turma.
+Ao abrir o site, a pessoa escolhe entre aluno e professor. Nesta fase piloto, o aluno acessa diretamente os módulos, sem nome, senha ou código de turma; o professor continua entrando com e-mail e senha próprios. O progresso do aluno é salvo localmente no navegador e não fica associado a uma pessoa no painel docente.
 
-O professor administra cursos disponíveis, turmas, códigos de acesso, alunos, vínculos de turma e status dos cadastros. O painel também apresenta progresso e pontos de dificuldade por turma. O conteúdo dos módulos permanece definido em scripts na pasta `data/`; não existe painel de edição de conteúdo.
+O painel do professor mantém as telas de gestão de cursos disponíveis, turmas, códigos de acesso, alunos, vínculos de turma e progresso das turmas cadastradas. Como o acesso aberto não identifica os alunos, o painel não registra o progresso dos visitantes do piloto. O conteúdo dos módulos permanece definido em scripts na pasta `data/`; não existe painel de edição de conteúdo.
 
-A turma piloto cadastrada no banco tem o código **PDV2026**. Novas turmas e alunos devem ser criados pelo painel em `#/professor`; cada turma nova recebe código aleatório gerado no banco.
+O cadastro de turmas e alunos permanece disponível no painel `#/professor`, e cada nova turma recebe código aleatório gerado no banco. Esses cadastros não são exigidos para acessar o material durante o piloto.
 
 ## Publicação
 
