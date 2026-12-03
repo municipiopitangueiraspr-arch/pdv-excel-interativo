@@ -1,9 +1,7 @@
-import { db } from './db.js?v=20261203-authflow2';
-
-// Bump da chave para não reutilizar logins anônimos da versão anterior do site.
+// Migra dados antigos de aprendizagem para o modo local, descartando identidade e fila remotas.
 const LS_KEY = 'pdv-interativo:v2';
 
-const vazio = () => ({ aluno: null, progresso: {}, atividades: {}, pendentes: [], duvidas: [] });
+const vazio = () => ({ aluno: null, visitante: false, progresso: {}, atividades: {}, duvidas: [] });
 
 let state = carregar();
 const ouvintes = new Set();
@@ -13,7 +11,8 @@ function carregar() {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return vazio();
     const s = JSON.parse(raw);
-    return { ...vazio(), ...s };
+    const { aluno, pendentes, ...local } = s;
+    return { ...vazio(), ...local, aluno: null, visitante: Boolean(s.visitante || aluno) };
   } catch (_) {
     return vazio();
   }
@@ -27,47 +26,19 @@ function persistir() {
 export function assinar(fn) { ouvintes.add(fn); return () => ouvintes.delete(fn); }
 export function getState() { return state; }
 export function getAluno() { return state.aluno; }
+export function getVisitante() { return state.visitante; }
 
-export async function entrar(codigo, nome) {
-  const [aluno] = await db.entrar(codigo.trim(), nome.trim());
-  if (!aluno) throw new Error('Não foi possível entrar.');
-  const cursos = await db.alunoCursos(aluno.token);
-  // Cada token representa um aluno; não reaproveite avanço local de outra sessão.
-  if (state.aluno?.token !== aluno.token) {
-    state.progresso = {};
-    state.atividades = {};
-    state.pendentes = [];
-    state.duvidas = [];
-  }
-  state.aluno = { nome: aluno.nome, turma: aluno.turma, token: aluno.token, codigo: codigo.trim().toUpperCase(), cursos: cursos || [] };
+export function entrarComoVisitante() {
+  state.aluno = null;
+  state.visitante = true;
   persistir();
-  // Tudo o que foi marcado antes do acesso (ou em "só olhar") sobe agora.
-  Object.entries(state.progresso).forEach(([item, status]) => state.pendentes.push({ item, status }));
-  await sincronizarPendentes();
-  try {
-    const remoto = await db.meuProgresso(aluno.token);
-    (remoto || []).forEach((r) => {
-      if (!state.progresso[r.item]) state.progresso[r.item] = r.status;
-    });
-    persistir();
-  } catch (_) {}
-  // Atividades feitas antes do acesso também sobem.
-  for (const [id, a] of Object.entries(state.atividades)) {
-    if (a.enviado) continue;
-    try {
-      await db.salvarAtividade(aluno.token, id, a.acertos, a.total, null);
-      a.enviado = true;
-    } catch (_) {}
-  }
-  persistir();
-  return state.aluno;
 }
 
 export function sair() {
   state.aluno = null;
+  state.visitante = false;
   state.progresso = {};
   state.atividades = {};
-  state.pendentes = [];
   state.duvidas = [];
   persistir();
 }
@@ -78,51 +49,16 @@ export function marcar(item, status) {
   if (state.progresso[item] === status) return;
   state.progresso[item] = status;
   persistir();
-  enviar(item, status);
-}
-
-async function enviar(item, status) {
-  const token = state.aluno?.token;
-  if (!token) {
-    state.pendentes.push({ item, status });
-    persistir();
-    return;
-  }
-  try {
-    await db.salvarProgresso(token, item, status);
-  } catch (_) {
-    state.pendentes.push({ item, status });
-    persistir();
-  }
-}
-
-async function sincronizarPendentes() {
-  if (!state.aluno) return;
-  const fila = [...state.pendentes];
-  state.pendentes = [];
-  for (const p of fila) {
-    try { await db.salvarProgresso(state.aluno.token, p.item, p.status); }
-    catch (_) { state.pendentes.push(p); }
-  }
-  persistir();
 }
 
 export async function registrarAtividade(atividade, acertos, total, respostas) {
-  state.atividades[atividade] = { acertos, total, quando: Date.now(), enviado: false };
+  state.atividades[atividade] = { acertos, total, respostas, quando: Date.now() };
   persistir();
-  if (!state.aluno) return;
-  try {
-    await db.salvarAtividade(state.aluno.token, atividade, acertos, total, respostas);
-    state.atividades[atividade].enviado = true;
-    persistir();
-  } catch (_) {}
 }
 
 export async function registrarDuvida(item, sintoma) {
   state.duvidas.push({ item, sintoma, quando: Date.now() });
   persistir();
-  if (!state.aluno) return;
-  try { await db.registrarDuvida(state.aluno.token, item, sintoma); } catch (_) {}
 }
 
 // ---- cálculos de progresso ----

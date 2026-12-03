@@ -4,8 +4,7 @@ import { esc, md, blocoCodigo, toast, abrirModal, fecharModal, iniciais, dataCur
 import { renderAtividade, initAtividades } from './activities.js?v=20261203-authflow2';
 import {
   getAluno, getState, progressoDoModulo, progressoGeral, statusDe, statusDoBloco, itensDoModulo,
-} from './state.js?v=20261203-authflow2';
-import { db } from './db.js?v=20261203-authflow2';
+} from './state.js?v=20261203-pilot-open';
 
 /* =========================================================
    INÍCIO

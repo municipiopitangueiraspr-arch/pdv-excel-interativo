@@ -6,8 +6,8 @@ import {
   professor, renderGestao, renderPainel, naoEncontrado,
 } from './pages.js?v=20261203-pilot-open';
 import {
-  getAluno, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
-} from './state.js?v=20261203-authflow2';
+  getAluno, getVisitante, entrarComoVisitante, sair, marcar, assinar, progressoGeral, statusDe, registrarDuvida,
+} from './state.js?v=20261203-pilot-open';
 import { db } from './db.js?v=20261203-authflow2';
 import { getProfessor, loginProfessor as autenticarProfessor, logoutProfessor } from './auth.js?v=20261203-authflow2';
 
@@ -23,7 +23,7 @@ function parseRota() {
   if (p[0] === 'glossario') return { nome: 'glossario' };
   if (p[0] === 'professor') return { nome: 'professor' };
   if (p[0] === 'entrar' || p[0] === 'login') {
-    if (p[1] === 'aluno') return { nome: 'modulo', id: 'm1' };
+    if (p[1] === 'aluno') return { nome: 'home', visitante: true };
     if (p[1] === 'professor') return { nome: 'loginProfessor' };
     return { nome: 'entrada' };
   }
@@ -32,10 +32,11 @@ function parseRota() {
 
 function render() {
   const r = parseRota();
+  if (r.visitante) entrarComoVisitante();
   const aluno = getAluno();
   const professorLogado = getProfessor();
   let html = '';
-  if (r.nome === 'home') html = professorLogado ? professor() : aluno ? home() : entrada();
+  if (r.nome === 'home') html = professorLogado ? professor() : aluno || getVisitante() ? home() : entrada();
   else if (r.nome === 'entrada') html = entrada();
   else if (r.nome === 'loginProfessor') html = loginProfessor();
   else if (r.nome === 'modulo') html = moduloPage(r.id);

@@ -10,9 +10,9 @@ Ao lado da prática ficam as atividades de tela (quiz, ligar colunas, achar o er
 
 ## Acesso
 
-Ao abrir o site, a pessoa escolhe entre aluno e professor. Nesta fase piloto, o aluno acessa diretamente os módulos, sem nome, senha ou código de turma; o professor continua entrando com e-mail e senha próprios. O progresso do aluno é salvo localmente no navegador e não fica associado a uma pessoa no painel docente.
+Ao abrir o site, a pessoa escolhe entre aluno e professor. Nesta fase piloto, o aluno acessa diretamente o catálogo dos cinco módulos, sem nome, senha ou código de turma; o professor continua entrando com e-mail e senha próprios. O progresso, as respostas das atividades e as dúvidas do aluno ficam somente no armazenamento local do navegador e não são enviados ao banco de dados.
 
-O painel do professor mantém as telas de gestão de cursos disponíveis, turmas, códigos de acesso, alunos, vínculos de turma e progresso das turmas cadastradas. Como o acesso aberto não identifica os alunos, o painel não registra o progresso dos visitantes do piloto. O conteúdo dos módulos permanece definido em scripts na pasta `data/`; não existe painel de edição de conteúdo.
+O painel do professor mantém as telas de gestão de cursos disponíveis, turmas, códigos de acesso e alunos. Como o acesso aberto não identifica os alunos e os dados de aprendizagem ficam locais, o painel não registra o progresso dos visitantes do piloto. O conteúdo dos módulos permanece definido em scripts na pasta `data/`; não existe painel de edição de conteúdo.
 
 O cadastro de turmas e alunos permanece disponível no painel `#/professor`, e cada nova turma recebe código aleatório gerado no banco. Esses cadastros não são exigidos para acessar o material durante o piloto.
 
@@ -56,7 +56,7 @@ Depois abra `http://localhost:8000`.
 
 O projeto usa um projeto Supabase com acesso direto às tabelas revogado para a chave publicável. As RPCs validam tokens do aluno ou sessão docente. A senha do professor é armazenada com bcrypt; a sessão docente usa token opaco com validade limitada e não dá acesso direto às tabelas. As migrações desta pasta não contêm a senha inicial da conta docente.
 
-Sem conexão, o progresso continua sendo gravado no navegador do aluno e é enviado quando a internet volta.
+O progresso não é sincronizado quando a internet volta: ele permanece somente no navegador em que foi realizado.
 
 ## Ajustes aplicados em relação à apostila
 
