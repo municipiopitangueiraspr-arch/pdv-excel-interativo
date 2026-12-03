@@ -1,6 +1,7 @@
 import { db } from './db.js';
 
-const LS_KEY = 'pdv-interativo:v1';
+// Bump da chave para não reutilizar logins anônimos da versão anterior do site.
+const LS_KEY = 'pdv-interativo:v2';
 
 const vazio = () => ({ aluno: null, progresso: {}, atividades: {}, pendentes: [], duvidas: [] });
 
