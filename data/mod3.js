@@ -509,10 +509,10 @@ export const mod3 = {
           erros: [
             {
               sintoma: 'A coluna mostra 0 em todas as linhas',
-              causa: 'O campo Venda contém números, e o Excel somou códigos em vez de contar.',
+              causa: 'Venda contém códigos de texto, como V001 a V012. Se o resumo foi configurado como Soma, o tipo de cálculo não corresponde ao campo; use Contagem.',
               solucao: [
                 'Abra Configurações do Campo de Valor.',
-                'Troque Soma por Contagem e confirme.',
+                'Troque Soma por Contagem e confirme; não altere os códigos de venda para números.',
               ],
             },
             {
@@ -601,8 +601,8 @@ export const mod3 = {
         {
           n: 1,
           acao: 'Crie o gráfico de colunas do faturamento por categoria.',
-          detalhe: 'Clique dentro da Tabela Dinâmica de categoria → **Inserir** → **Gráfico Dinâmico** → escolha **Colunas Agrupadas** → OK.',
-          conferir: 'Apareceu um gráfico de quatro colunas, uma por categoria, com os valores de faturamento.',
+          detalhe: 'A Tabela Dinâmica anterior tem Soma de Total, Tíquete médio e Nº de vendas. Para não misturar reais, tíquete e contagem no mesmo gráfico, crie uma segunda Tabela Dinâmica a partir de **tbVendas**, em uma área vazia da aba **Relatórios** (por exemplo, **K3**, se estiver livre). Coloque **Categoria** em Linhas e somente **Total** em Valores; confirme que o resumo é **Soma**. Clique nessa nova Dinâmica → **Inserir** → **Gráfico Dinâmico** → **Colunas Agrupadas** → OK.',
+          conferir: 'Apareceu um gráfico com uma única série de faturamento e quatro colunas, uma por categoria. A nova Tabela Dinâmica contém apenas Categoria e Soma de Total.',
           erros: [
             {
               sintoma: 'O gráfico saiu vazio',
@@ -614,7 +614,7 @@ export const mod3 = {
             },
             {
               sintoma: 'As colunas mostram quantidade de linhas, não faturamento',
-              causa: 'O gráfico foi criado a partir de outra Dinâmica ou de um campo errado.',
+              causa: 'O gráfico foi criado a partir da Dinâmica errada ou de um campo de valor diferente de Soma de Total.',
               solucao: [
                 'Confira o título do eixo de valores.',
                 'Recrie o gráfico a partir da Dinâmica que tem Soma de Total.',
@@ -674,7 +674,7 @@ export const mod3 = {
         {
           n: 4,
           acao: 'Teste o vínculo entre gráfico e filtro.',
-          detalhe: 'Na Tabela Dinâmica de categoria, filtre apenas **Bebidas**. Observe o gráfico de colunas. Limpe o filtro e observe de novo.',
+          detalhe: 'Na nova Tabela Dinâmica dedicada ao gráfico de faturamento, filtre **Categoria** para mostrar apenas **Bebidas**. Observe o gráfico de colunas. Limpe o filtro nessa mesma Dinâmica e observe de novo.',
           conferir: 'Com o filtro, o gráfico mostra uma única coluna. Ao limpar, as quatro voltam.',
           erros: [
             {

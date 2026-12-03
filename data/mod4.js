@@ -268,9 +268,9 @@ export const mod4 = {
         {
           n: 5,
           acao: 'Teste a gravação do cadastro com a aba protegida.',
-          detalhe: 'Volte para a tela de produtos do módulo 2, preencha um produto e grave. Se aparecer **Erro 1004 — não é possível usar a propriedade Value da classe Range numa planilha protegida**, é a proteção barrando o código. A correção é envolver a gravação no par Unprotect/Protect, como abaixo.',
-          conferir: 'O produto novo aparece na tabela de Produtos sem mensagem de erro.',
-          codigo: 'With ThisWorkbook.Worksheets("Produtos")\n    .Unprotect Password:="planilha2026"\n    .Cells(proximaLinha, 1).Value = txtCodigo.Value\n    .Cells(proximaLinha, 2).Value = txtNome.Value\n    .Protect Password:="planilha2026"\nEnd With',
+          detalhe: 'Volte ao cmdSalvar_Click criado no módulo 2 e teste um cadastro. Se aparecer **Erro 1004 — não é possível usar a propriedade Value da classe Range numa planilha protegida**, a proteção está barrando a gravação. Como alternativa a desbloquear as células de destino no passo 2, substitua **as seis linhas existentes que gravam os campos** pelo bloco abaixo. Faça isso dentro do cmdSalvar_Click, depois do cálculo de proximaLinha; não cole o bloco isolado em outro módulo.',
+          conferir: 'Um produto novo aparece com Código, Descrição, Categoria, Preço, Estoque e Data preenchidos; a aba Produtos termina protegida.',
+          codigo: 'With ThisWorkbook.Worksheets("Produtos")\n    .Unprotect Password:="planilha2026"\n    .Cells(proximaLinha, 1).Value = txtCodigo.Value\n    .Cells(proximaLinha, 2).Value = txtDescricao.Value\n    .Cells(proximaLinha, 3).Value = cboCategoria.Value\n    .Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)\n    .Cells(proximaLinha, 5).Value = CLng(txtEstoque.Value)\n    .Cells(proximaLinha, 6).Value = Date\n    .Cells(proximaLinha, 4).NumberFormat = "R$ #,##0.00"\n    .Protect Password:="planilha2026"\nEnd With',
           erros: [
             {
               sintoma: 'Erro 1004 ao gravar o produto',
@@ -291,7 +291,7 @@ export const mod4 = {
               ],
             },
           ],
-          dica: 'Desbloquear a faixa é mais limpo; desproteger em volta da gravação é mais rápido de aplicar. Escolha uma das duas e use a mesma em todo o projeto.',
+          dica: 'Desbloquear somente as células de destino mantém a aba protegida durante a execução. Se optar por Unprotect/Protect, substitua todas as seis gravações no evento existente; se ocorrer erro antes do Protect, reproteja a aba manualmente antes de continuar.',
         },
         {
           n: 6,

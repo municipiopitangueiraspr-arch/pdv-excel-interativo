@@ -269,8 +269,8 @@ export const mod2 = {
         {
           n: 4,
           acao: 'Crie os quatro TextBox e o ComboBox.',
-          detalhe: 'Ao lado de cada Label, insira o campo correspondente: **txtCodigo**, **txtDescricao**, **cboCategoria** (ComboBox), **txtPreco** e **txtEstoque**. Deixe o **Text** de todos vazio.',
-          conferir: 'Existem cinco campos, quatro caixas de texto e uma lista suspensa, cada um com o Name da tabela.',
+          detalhe: 'Ao lado de cada Label, insira o campo correspondente: **txtCodigo**, **txtDescricao**, **cboCategoria** (ComboBox), **txtPreco** e **txtEstoque**. Deixe o **Text** de todos vazio. Selecione cboCategoria, pressione **F4** e defina a propriedade **Style** como **2 - fmStyleDropDownList** para impedir texto fora das cinco categorias.',
+          conferir: 'Existem cinco campos, quatro caixas de texto e uma lista suspensa, cada um com o Name da tabela; o ComboBox não aceita digitação livre.',
           erros: [
             {
               sintoma: 'O campo se chama TextBox1',
@@ -288,6 +288,15 @@ export const mod2 = {
                 'Selecione o ComboBox e apague o conteúdo de **Text**.',
                 'Confira também que **Value** está vazio.',
                 'A lista será preenchida pelo código, não na mão.',
+              ],
+            },
+            {
+              sintoma: 'Consigo digitar uma categoria que não está na lista',
+              causa: 'A propriedade Style ainda permite texto livre.',
+              solucao: [
+                'Selecione cboCategoria e pressione F4.',
+                'Mude Style para **2 - fmStyleDropDownList**.',
+                'Teste digitando uma categoria inexistente; o campo deve aceitar apenas itens da lista.',
               ],
             },
           ],
@@ -484,6 +493,7 @@ export const mod2 = {
         itens: [
           'Labels e campos começam na mesma coluna',
           'O ComboBox mostra uma categoria inteira',
+          'O ComboBox não aceita texto livre (Style = fmStyleDropDownList)',
           'Os três botões estão alinhados no rodapé',
           'O TAB percorre os campos de Código até Estoque',
         ],
@@ -499,11 +509,11 @@ export const mod2 = {
       tempo: '20 min',
       porQue: 'Sem o Initialize o ComboBox abre vazio e cada pessoa digita a categoria do seu jeito. Cinco grafias de "Bebidas" inutilizam qualquer soma por categoria depois.',
       paragrafos: [
-        'O evento **Initialize** roda uma única vez, no instante em que o formulário aparece. É o lugar certo para preparar a tela: limpar os campos, montar a lista de categorias e colocar o cursor no primeiro campo.',
+        'O evento **Initialize** roda quando a instância do formulário é criada, antes de ela ficar visível. Use-o para limpar os campos e montar a lista; para colocar o cursor depois que a tela aparece, use o evento **Activate**.',
         'A macro de abertura fica num **módulo padrão**, não dentro do formulário. Assim ela aparece na janela Macros e pode ser ligada ao botão Produtos da tela do PDV.',
       ],
       lista: [
-        { titulo: 'UserForm_Initialize', texto: 'Evento que roda uma única vez, quando o formulário aparece. É o lugar de preparar a tela antes de o aluno digitar.' },
+        { titulo: 'UserForm_Initialize', texto: 'Evento executado quando a instância do formulário é inicializada, antes de ser exibida. Prepare campos e listas aqui.' },
         { titulo: '.Show', texto: 'Método que exibe o formulário. Chamado de um módulo padrão, sempre com o nome do formulário antes do ponto.' },
       ],
       passos: [
@@ -544,9 +554,9 @@ export const mod2 = {
         {
           n: 3,
           acao: 'Digite o código do Initialize.',
-          detalhe: 'Entre o cabeçalho e o End Sub, cole o código abaixo. Ele limpa os campos, monta a lista com as cinco categorias e posiciona o cursor.',
-          codigo: 'Private Sub UserForm_Initialize()\n    txtCodigo.Value = ""\n    txtDescricao.Value = ""\n    txtPreco.Value = ""\n    txtEstoque.Value = ""\n    cboCategoria.Clear\n    cboCategoria.AddItem "Bebidas"\n    cboCategoria.AddItem "Alimentos"\n    cboCategoria.AddItem "Higiene"\n    cboCategoria.AddItem "Limpeza"\n    cboCategoria.AddItem "Outros"\n    txtCodigo.SetFocus\nEnd Sub',
-          conferir: 'O código está indentado com quatro espaços e não tem linha em vermelho.',
+          detalhe: 'No evento Initialize, limpe os campos e monte a lista. Depois selecione **UserForm** e **Activate** nas listas do editor e coloque o foco em txtCodigo nesse segundo evento. O Activate ocorre depois que o formulário fica visível.',
+          codigo: 'Private Sub UserForm_Initialize()\n    txtCodigo.Value = ""\n    txtDescricao.Value = ""\n    txtPreco.Value = ""\n    txtEstoque.Value = ""\n    cboCategoria.Clear\n    cboCategoria.AddItem "Bebidas"\n    cboCategoria.AddItem "Alimentos"\n    cboCategoria.AddItem "Higiene"\n    cboCategoria.AddItem "Limpeza"\n    cboCategoria.AddItem "Outros"\nEnd Sub\n\nPrivate Sub UserForm_Activate()\n    txtCodigo.SetFocus\nEnd Sub',
+          conferir: 'O Initialize limpa os campos e carrega cinco categorias; um UserForm_Activate separado coloca o foco em txtCodigo.',
           erros: [
             {
               sintoma: 'O código ficou vermelho',
@@ -613,10 +623,10 @@ export const mod2 = {
             },
             {
               sintoma: 'O cursor começa no botão Salvar',
-              causa: 'A linha txtCodigo.SetFocus foi apagada ou o TabIndex está invertido.',
+              causa: 'O SetFocus foi colocado no Initialize, apagado do Activate ou o TabIndex está invertido.',
               solucao: [
-                'Confira a última linha antes do End Sub: txtCodigo.SetFocus.',
-                'Se estiver lá, revise o TabIndex dos campos.',
+                'Confira se txtCodigo.SetFocus está dentro de Private Sub UserForm_Activate(), não no Initialize.',
+                'Se estiver correto, revise o TabIndex dos campos.',
                 'Salve e teste novamente.',
               ],
             },
@@ -645,7 +655,7 @@ export const mod2 = {
       paragrafos: [
         'O botão Salvar vai fazer cinco verificações antes de escrever qualquer coisa: Código, Descrição, Categoria, Preço e Estoque. Se uma falhar, o formulário avisa, devolve o cursor ao campo e sai do procedimento com **Exit Sub** — nada é gravado.',
         'Só depois de passar pelas cinco é que o código procura a próxima linha livre. A expressão **Cells(Rows.Count, "A").End(xlUp).Row** desce até o fim da coluna A e sobe até o último preenchido; somando 1, você tem a linha seguinte.',
-        'Preço e Estoque chegam como texto, porque vêm de uma caixa de texto. **CDbl** converte para número com decimais e **CLng** para inteiro. Sem isso, o Excel grava "3,50" como texto alinhado à esquerda e nenhuma soma funciona.',
+        'Preço e Estoque chegam como texto, porque vêm de caixas de texto. **CDbl** converte o preço; o estoque só é convertido com **CLng** depois de validar que é numérico, inteiro e não negativo. Isso impede arredondamento silencioso de frações.',
       ],
       lista: [
         { titulo: 'Trim', texto: 'Remove os espaços das pontas do texto. Um campo com três espaços passa por Trim e vira vazio, o que faz a validação funcionar.' },
@@ -657,7 +667,7 @@ export const mod2 = {
           n: 1,
           acao: 'Cole o código completo do cmdSalvar_Click.',
           detalhe: 'Volte ao formulário em modo de design, dê dois cliques no botão **Salvar** e substitua o que vier por este bloco.',
-          codigo: 'Private Sub cmdSalvar_Click()\n    Dim ws As Worksheet\n    Dim proximaLinha As Long\n    Set ws = ThisWorkbook.Worksheets("Produtos")\n    If Trim(txtCodigo.Value) = "" Then\n        MsgBox "Informe o código do produto.", vbExclamation\n        txtCodigo.SetFocus\n        Exit Sub\n    End If\n    If Trim(txtDescricao.Value) = "" Then\n        MsgBox "Informe a descrição do produto.", vbExclamation\n        txtDescricao.SetFocus\n        Exit Sub\n    End If\n    If cboCategoria.Value = "" Then\n        MsgBox "Selecione uma categoria.", vbExclamation\n        cboCategoria.SetFocus\n        Exit Sub\n    End If\n    If Not IsNumeric(txtPreco.Value) Then\n        MsgBox "Digite um preço numérico.", vbExclamation\n        txtPreco.SetFocus\n        Exit Sub\n    End If\n    If Not IsNumeric(txtEstoque.Value) Then\n        MsgBox "Digite uma quantidade de estoque numérica.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    proximaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row + 1\n    If proximaLinha < 2 Then proximaLinha = 2\n    ws.Cells(proximaLinha, 1).Value = txtCodigo.Value\n    ws.Cells(proximaLinha, 2).Value = txtDescricao.Value\n    ws.Cells(proximaLinha, 3).Value = cboCategoria.Value\n    ws.Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)\n    ws.Cells(proximaLinha, 5).Value = CLng(txtEstoque.Value)\n    ws.Cells(proximaLinha, 6).Value = Date\n    ws.Cells(proximaLinha, 4).NumberFormat = "R$ #,##0.00"\n    MsgBox "Produto cadastrado com sucesso!", vbInformation\n    Call LimparCampos\nEnd Sub',
+          codigo: 'Private Sub cmdSalvar_Click()\n    Dim ws As Worksheet\n    Dim proximaLinha As Long\n    Set ws = ThisWorkbook.Worksheets("Produtos")\n    If Trim(txtCodigo.Value) = "" Then\n        MsgBox "Informe o código do produto.", vbExclamation\n        txtCodigo.SetFocus\n        Exit Sub\n    End If\n    If Trim(txtDescricao.Value) = "" Then\n        MsgBox "Informe a descrição do produto.", vbExclamation\n        txtDescricao.SetFocus\n        Exit Sub\n    End If\n    If cboCategoria.Value = "" Then\n        MsgBox "Selecione uma categoria.", vbExclamation\n        cboCategoria.SetFocus\n        Exit Sub\n    End If\n    If Not IsNumeric(txtPreco.Value) Then\n        MsgBox "Digite um preço numérico.", vbExclamation\n        txtPreco.SetFocus\n        Exit Sub\n    End If\n    If Not IsNumeric(txtEstoque.Value) Then\n        MsgBox "Digite uma quantidade de estoque numérica.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    If CDbl(txtEstoque.Value) < 0 Then\n        MsgBox "O estoque não pode ser negativo.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    If CDbl(txtEstoque.Value) <> Fix(CDbl(txtEstoque.Value)) Then\n        MsgBox "Digite uma quantidade inteira de estoque.", vbExclamation\n        txtEstoque.SetFocus\n        Exit Sub\n    End If\n    proximaLinha = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row + 1\n    If proximaLinha < 2 Then proximaLinha = 2\n    ws.Cells(proximaLinha, 1).Value = txtCodigo.Value\n    ws.Cells(proximaLinha, 2).Value = txtDescricao.Value\n    ws.Cells(proximaLinha, 3).Value = cboCategoria.Value\n    ws.Cells(proximaLinha, 4).Value = CDbl(txtPreco.Value)\n    ws.Cells(proximaLinha, 5).Value = CLng(txtEstoque.Value)\n    ws.Cells(proximaLinha, 6).Value = Date\n    ws.Cells(proximaLinha, 4).NumberFormat = "R$ #,##0.00"\n    MsgBox "Produto cadastrado com sucesso!", vbInformation\n    Call LimparCampos\nEnd Sub',
           conferir: 'O procedimento cmdSalvar_Click existe no formulário, sem linha vermelha, e o final tem End Sub.',
           erros: [
             {
@@ -737,9 +747,9 @@ export const mod2 = {
         {
           n: 4,
           acao: 'Escreva as validações numéricas.',
-          detalhe: 'Os dois últimos If usam **IsNumeric** para garantir que Preço e Estoque recebam números. A negação **Not** faz o teste disparar quando o valor não é numérico.',
-          codigo: 'If Not IsNumeric(txtPreco.Value) Then\n    MsgBox "Digite um preço numérico.", vbExclamation\n    txtPreco.SetFocus\n    Exit Sub\nEnd If',
-          conferir: 'Você entende que IsNumeric aceita "3,50" e "3.50" conforme a configuração regional, mas recusa "três e cinquenta".',
+          detalhe: 'O preço precisa ser numérico. Para o estoque, além de IsNumeric, o código recusa valores negativos e frações antes de converter com CLng; por isso 2,5 não é arredondado silenciosamente.',
+          codigo: 'If Not IsNumeric(txtPreco.Value) Then\n    MsgBox "Digite um preço numérico.", vbExclamation\n    txtPreco.SetFocus\n    Exit Sub\nEnd If\n\nIf Not IsNumeric(txtEstoque.Value) Then\n    MsgBox "Digite uma quantidade de estoque numérica.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nIf CDbl(txtEstoque.Value) < 0 Then\n    MsgBox "O estoque não pode ser negativo.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If\nIf CDbl(txtEstoque.Value) <> Fix(CDbl(txtEstoque.Value)) Then\n    MsgBox "Digite uma quantidade inteira de estoque.", vbExclamation\n    txtEstoque.SetFocus\n    Exit Sub\nEnd If',
+          conferir: 'Preço aceita número conforme a configuração regional; estoque aceita somente inteiro não negativo. Teste 2,5 e -1: ambos devem ser recusados.',
           erros: [
             {
               sintoma: 'Digitei 3,50 e apareceu "Digite um preço numérico"',
@@ -760,7 +770,7 @@ export const mod2 = {
               ],
             },
           ],
-          dica: 'CLng arredonda casas decimais. Para estoque isso é o correto: ninguém tem 2,4 unidades de um produto contado em peças.',
+          dica: 'Como as frações são recusadas antes da conversão, CLng grava o inteiro sem arredondar uma quantidade inválida.',
         },
         {
           n: 5,
@@ -813,6 +823,7 @@ export const mod2 = {
         itens: [
           'Salvar com todos os campos vazios mostra "Informe o código do produto"',
           'Preço com letras é recusado com mensagem própria',
+          'Estoque 2,5 e estoque negativo são recusados sem gravar; um inteiro não negativo é aceito',
           'Um cadastro completo cria a linha 2 na aba Produtos',
           'O preço fica com formato de moeda',
           'Os campos são limpos depois de salvar',
@@ -915,7 +926,7 @@ export const mod2 = {
               ],
             },
           ],
-          dica: 'Se o erro for em CLng, o Estoque recebeu um valor com casas decimais ou texto. O CLng arredonda decimais, mas recusa letras.',
+          dica: 'Se ainda ocorrer erro em CLng depois das validações, confira se o inteiro não excede o limite do tipo Long. Texto, valores negativos e frações devem ser bloqueados antes da conversão.',
         },
         {
           n: 5,
@@ -1077,7 +1088,7 @@ export const mod2 = {
         'O UserForm_Initialize tem cinco AddItem: Bebidas, Alimentos, Higiene, Limpeza, Outros',
         'Há um Clear antes dos AddItem',
         'Abrir e fechar o formulário três vezes não duplica nenhuma categoria',
-        'O Style do ComboBox está como DropDownList ou o aluno não consegue digitar valor livre',
+        'O Style do ComboBox está como fmStyleDropDownList e uma categoria fora da lista é recusada',
       ],
       dica: 'Com Style = DropDownList, o campo só aceita o que está na lista. Isso elimina de vez categorias escritas com grafia diferente.',
     },

@@ -390,8 +390,8 @@ export const mod1 = {
         {
           n: 6,
           acao: 'Duplique para criar os outros botões.',
-          detalhe: 'Selecione o botão → **CTRL + C** → **CTRL + V** → arraste a cópia para o lado → botão direito → Editar Texto → troque para **VENDAS**. Repita para **RELATÓRIOS** e **USUÁRIOS**.',
-          conferir: 'Quatro botões com o mesmo tamanho, cor e fonte, com textos diferentes.',
+          detalhe: 'Selecione o botão → **CTRL + C** → **CTRL + V** → arraste a cópia para o lado → botão direito → Editar Texto → troque para **VENDAS**. Repita para **RELATÓRIOS**, **USUÁRIOS** e **CONFIGURAÇÕES**.',
+          conferir: 'Cinco botões com o mesmo tamanho, cor e fonte: PRODUTOS, VENDAS, RELATÓRIOS, USUÁRIOS e CONFIGURAÇÕES.',
           erros: [
             {
               sintoma: 'A cópia ficou em cima do original',
@@ -403,8 +403,8 @@ export const mod1 = {
         {
           n: 7,
           acao: 'Alinhe e distribua os botões.',
-          detalhe: 'Clique no primeiro, segure **CTRL** e clique nos outros três. Guia Formato da Forma → **Alinhar** → **Alinhar ao Topo**. Depois **Alinhar** → **Distribuir Horizontalmente**.',
-          conferir: 'Os quatro botões estão na mesma altura, com espaços iguais entre eles e sem sobreposição.',
+          detalhe: 'Clique no primeiro, segure **CTRL** e clique nos outros quatro. Guia Formato da Forma → **Alinhar** → **Alinhar ao Topo**. Depois **Alinhar** → **Distribuir Horizontalmente**.',
+          conferir: 'Os cinco botões estão na mesma altura, com espaços iguais entre eles e sem sobreposição.',
           erros: [
             {
               sintoma: 'Só um botão fica selecionado',
@@ -421,8 +421,8 @@ export const mod1 = {
         {
           n: 8,
           acao: 'Dê nome interno aos botões.',
-          detalhe: 'Página Inicial → **Localizar e Selecionar** → **Painel de Seleção**. Dê dois cliques no nome de cada forma e renomeie: **btnProdutos**, **btnVendas**, **btnRelatorios**, **btnUsuarios**.',
-          conferir: 'O Painel de Seleção mostra os quatro nomes novos.',
+          detalhe: 'Página Inicial → **Localizar e Selecionar** → **Painel de Seleção**. Dê dois cliques no nome de cada forma e renomeie: **btnProdutos**, **btnVendas**, **btnRelatorios**, **btnUsuarios** e **btnConfiguracoes**.',
+          conferir: 'O Painel de Seleção mostra os cinco nomes novos.',
           erros: [
             {
               sintoma: 'Não consigo editar o nome',
@@ -436,10 +436,10 @@ export const mod1 = {
       checkpoint: {
         titulo: 'Confira antes de montar a tela',
         itens: [
-          'Quatro botões com o mesmo tamanho e cor',
+          'Cinco botões com o mesmo tamanho e cor: PRODUTOS, VENDAS, RELATÓRIOS, USUÁRIOS e CONFIGURAÇÕES',
           'Textos legíveis e centralizados',
           'Botões alinhados e com espaçamento igual',
-          'Nomes internos btnProdutos, btnVendas, btnRelatorios, btnUsuarios',
+          'Nomes internos btnProdutos, btnVendas, btnRelatorios, btnUsuarios e btnConfiguracoes',
         ],
       },
     },
@@ -495,9 +495,9 @@ export const mod1 = {
         },
         {
           n: 4,
-          acao: 'Posicione os quatro botões abaixo do cabeçalho.',
+          acao: 'Posicione os cinco botões abaixo do cabeçalho.',
           detalhe: 'Arraste os botões para a região central, numa linha só, com espaço igual entre eles.',
-          conferir: 'Cabeçalho em cima, quatro botões alinhados embaixo, tudo visível sem rolar a tela.',
+          conferir: 'Cabeçalho em cima, cinco botões alinhados embaixo, tudo visível sem rolar a tela.',
           erros: [],
         },
         {
@@ -514,7 +514,7 @@ export const mod1 = {
           'Aba chamada PDV',
           'Sem linhas de grade',
           'Cabeçalho SISTEMA PDV no topo',
-          'Quatro botões alinhados e legíveis',
+          'Cinco botões alinhados e legíveis',
         ],
       },
     },
@@ -590,17 +590,17 @@ export const mod1 = {
         },
         {
           n: 4,
-          acao: 'Crie as macros dos outros três botões.',
+          acao: 'Crie as macros dos outros quatro botões.',
           detalhe: 'No Module1, cole abaixo do que já existe:',
-          codigo: 'Sub AbrirVendas()\n    MsgBox "Você acessou o módulo de Vendas!"\nEnd Sub\n\nSub AbrirRelatorios()\n    MsgBox "Você acessou o módulo de Relatórios!"\nEnd Sub\n\nSub AbrirUsuarios()\n    MsgBox "Você acessou o módulo de Usuários!"\nEnd Sub',
-          conferir: 'As quatro macros aparecem na lista de Macros.',
+          codigo: 'Sub AbrirVendas()\n    MsgBox "Você acessou o módulo de Vendas!"\nEnd Sub\n\nSub AbrirRelatorios()\n    MsgBox "Você acessou o módulo de Relatórios!"\nEnd Sub\n\nSub AbrirUsuarios()\n    MsgBox "Você acessou o módulo de Usuários!"\nEnd Sub\n\nSub AbrirConfiguracoes()\n    MsgBox "Você acessou as configurações do PDV!"\nEnd Sub',
+          conferir: 'As cinco macros aparecem na lista de Macros.',
           erros: [],
         },
         {
           n: 5,
           acao: 'Atribua e teste cada botão.',
-          detalhe: 'Repita o passo 2 para VENDAS (AbrirVendas), RELATÓRIOS (AbrirRelatorios) e USUÁRIOS (AbrirUsuarios). Teste um por um.',
-          conferir: 'Cada botão mostra uma mensagem diferente, sem erro.',
+          detalhe: 'Repita o passo 2 para VENDAS (AbrirVendas), RELATÓRIOS (AbrirRelatorios), USUÁRIOS (AbrirUsuarios) e CONFIGURAÇÕES (AbrirConfiguracoes). Teste um por um.',
+          conferir: 'Os cinco botões mostram mensagens diferentes, sem erro.',
           erros: [
             {
               sintoma: 'Dois botões mostram a mesma mensagem',
@@ -613,7 +613,7 @@ export const mod1 = {
           n: 6,
           acao: 'Salve, feche e reabra o arquivo.',
           detalhe: 'CTRL + S → feche o Excel → abra MeuPrimeiroPDV.xlsm de novo → habilite o conteúdo → teste os botões.',
-          conferir: 'Depois de reabrir, os quatro botões continuam funcionando.',
+          conferir: 'Depois de reabrir, os cinco botões continuam funcionando.',
           erros: [
             {
               sintoma: 'Depois de reabrir, as macros sumiram',
@@ -630,7 +630,7 @@ export const mod1 = {
       checkpoint: {
         titulo: 'Módulo 1 concluído quando',
         itens: [
-          'Os quatro botões abrem mensagens diferentes',
+          'Os cinco botões abrem mensagens diferentes',
           'O arquivo continua .xlsm',
           'Tudo funciona depois de fechar e reabrir',
         ],
@@ -714,24 +714,24 @@ export const mod1 = {
   atividadesPlanilha: [
     {
       id: 'm1.p1',
-      titulo: 'Botão TESTE com nome interno',
-      enunciado: 'Na sua planilha PDV, crie um quinto botão chamado TESTE, com o mesmo padrão visual dos outros, e renomeie o objeto para **btnTeste** no Painel de Seleção.',
+      titulo: 'Conferência dos cinco botões finais',
+      enunciado: 'Na aba PDV, confira a tela final com os cinco botões PRODUTOS, VENDAS, RELATÓRIOS, USUÁRIOS e CONFIGURAÇÕES. Não crie um sexto botão TESTE.',
       requisitos: [
-        'O botão está na mesma linha dos outros quatro',
-        'A altura é 1,2 cm e a largura é 4 cm',
-        'O texto é TESTE, legível e centralizado',
-        'No Painel de Seleção, o objeto aparece como btnTeste',
+        'Existem exatamente cinco botões, sem duplicatas',
+        'Todos têm 1,2 cm de altura e 4 cm de largura',
+        'Os cinco textos estão legíveis, centralizados e alinhados',
+        'O Painel de Seleção mostra btnProdutos, btnVendas, btnRelatorios, btnUsuarios e btnConfiguracoes',
       ],
       dica: 'Se o Painel de Seleção estiver vazio, confirme que você está na aba PDV.',
     },
     {
       id: 'm1.p2',
-      titulo: 'Macro que responde ao botão TESTE',
-      enunciado: 'Crie a macro **AbrirTeste** com a mensagem "O botão de teste funciona!" e atribua ao botão TESTE.',
+      titulo: 'Teste das cinco macros',
+      enunciado: 'Teste cada botão da tela PDV e confirme que está ligado à macro correta: AbrirProdutos, AbrirVendas, AbrirRelatorios, AbrirUsuarios ou AbrirConfiguracoes.',
       requisitos: [
-        'A macro AbrirTeste existe no Module1',
-        'O botão executa a mensagem correta',
-        'Funciona depois de fechar e reabrir o arquivo',
+        'Cada botão mostra a mensagem correspondente ao seu texto',
+        'Nenhuma macro está atribuída a dois botões diferentes',
+        'Os cinco botões continuam funcionando depois de reabrir o arquivo',
       ],
       dica: 'Teste primeiro com F5 no editor e só depois pelo clique — assim você separa "erro de código" de "erro de atribuição".',
     },

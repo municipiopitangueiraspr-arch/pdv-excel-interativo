@@ -71,9 +71,9 @@ export const mod5 = {
         },
         {
           n: 2,
-          acao: 'Confira as sete abas do projeto.',
-          detalhe: 'Percorra a barra de abas e confirme os nomes exatos: **Inicio**, **Produtos**, **Vendas**, **Relatórios**, **Dashboard**, **Usuários** e **LogAcessos**. Anote a grafia num papel, com acentos e maiúsculas. Você vai digitar esses mesmos nomes dentro do código.',
-          conferir: 'As sete abas existem com a grafia exata e você sabe dizer qual é a função de cada uma.',
+          acao: 'Confira as sete abas principais do sistema.',
+          detalhe: 'Percorra a barra de abas e confirme os nomes exatos: **Inicio**, **Produtos**, **Vendas**, **Relatórios**, **Dashboard**, **Usuários** e **LogAcessos**. A aba de apoio **Como usar** não entra nessa contagem. A planilha de apoio do Módulo 5 já pode trazer também **Versões** e o registro 1.0; se estiverem presentes, reutilize-os em vez de criar duplicatas.',
+          conferir: 'As sete abas principais existem com a grafia exata; Como usar é reconhecida como apoio e há no máximo uma aba Versões.',
           erros: [
             {
               sintoma: 'Falta a aba Dashboard',
@@ -106,9 +106,9 @@ export const mod5 = {
         },
         {
           n: 3,
-          acao: 'Crie a aba Versões.',
-          detalhe: 'Clique no **+** ao lado das abas para inserir uma planilha nova. Dê dois cliques na aba e digite **Versões**. Arraste a aba para o fim da lista: ela é documentação, não tela de operação.',
-          conferir: 'Existe uma aba Versões, no fim da barra, vazia e pronta para receber os cabeçalhos.',
+          acao: 'Prepare a aba Versões sem criar duplicata.',
+          detalhe: 'Procure **Versões** na barra. Se já existir — como no arquivo de apoio do Módulo 5 — use essa aba; não crie outra. Se estiver ausente, clique no **+**, renomeie a nova planilha para **Versões** e então arraste-a para o fim da lista. Ela é documentação técnica, não tela de operação.',
+          conferir: 'Existe exatamente uma aba Versões, no fim da barra; se ela veio do arquivo de apoio, foi reutilizada.',
           erros: [
             {
               sintoma: 'O nome não é aceito',
@@ -131,9 +131,9 @@ export const mod5 = {
         },
         {
           n: 4,
-          acao: 'Monte os cabeçalhos da aba Versões.',
-          detalhe: 'Na linha 1, digite **Versão** em A1, **Data** em B1, **Alteração** em C1, **Responsável** em D1 e **Backup** em E1. Deixe a linha em negrito, com fundo cinza claro e borda fina. Ajuste a largura da coluna C para caber a descrição e use **Exibir → Congelar Linhas Superiores**.',
-          conferir: 'A linha 1 tem os cinco títulos, em negrito, e continua visível quando você rola a planilha.',
+          acao: 'Confira e complete os cabeçalhos da aba Versões.',
+          detalhe: 'Na linha 1, confirme **Versão** em A1, **Data** em B1, **Alteração** em C1, **Responsável** em D1 e **Backup** em E1. Se a planilha estiver vazia, digite os títulos; se já estiverem preenchidos, não os repita. Deixe a linha em negrito, com fundo cinza claro e borda fina. Ajuste a largura da coluna C e use **Exibir → Congelar Linhas Superiores**.',
+          conferir: 'A linha 1 tem uma única cópia dos cinco títulos, em negrito, e continua visível quando você rola a planilha.',
           erros: [
             {
               sintoma: 'Os títulos ficaram em colunas trocadas',
@@ -157,9 +157,9 @@ export const mod5 = {
         },
         {
           n: 5,
-          acao: 'Registre a versão 1.0 e escreva a regra de navegação.',
-          detalhe: 'Na linha 2, registre **1.0**, a data de hoje com o atalho **CTRL + ;**, **Menu inicial e navegação**, seu nome e **MeuPrimeiroPDV_E4.xlsm** na coluna Backup. Formate a coluna Data como data curta. Depois escreva na célula **G1** a regra do encontro: **Inicio é a porta de entrada; toda tela principal tem botão Início**.',
-          conferir: 'A linha 2 tem versão, data, alteração, responsável e backup, e a regra está escrita na própria aba.',
+          acao: 'Confirme o registro 1.0 e escreva a regra de navegação.',
+          detalhe: 'Garanta que exista uma única linha **1.0**. O arquivo de apoio do Módulo 5 já traz um exemplo na linha 2: atualize essa mesma linha com a data de hoje (**CTRL + ;**), **Menu inicial e navegação**, seu nome e o nome exato do backup do Encontro 4. Se sua própria planilha ainda não tem a linha 1.0, preencha a linha 2 uma única vez. Formate a coluna Data como data curta. Depois escreva em **G1**: **Inicio é a porta de entrada; toda tela principal tem botão Início**.',
+          conferir: 'Existe uma única linha 1.0 com data, alteração, responsável e backup corretos, e a regra está escrita na aba.',
           erros: [
             {
               sintoma: 'CTRL + ; não insere nada',
@@ -185,9 +185,9 @@ export const mod5 = {
         titulo: 'Organização pronta quando',
         itens: [
           'A cópia MeuPrimeiroPDV_E5.xlsm está aberta e o original está intacto',
-          'As sete abas existem com a grafia correta',
-          'A aba Versões tem os cinco cabeçalhos',
-          'A linha 1.0 está registrada e a regra de navegação está escrita',
+          'As sete abas principais existem com a grafia correta',
+          'Existe uma única aba Versões com os cinco cabeçalhos',
+          'A linha 1.0 está registrada uma vez e a regra de navegação está escrita',
         ],
       },
     },
@@ -558,9 +558,9 @@ export const mod5 = {
         },
         {
           n: 6,
-          acao: 'Atribua as macros aos seis botões.',
+          acao: 'Atribua as macros aos cinco botões que já têm ação.',
           detalhe: 'Volte ao Excel com **ALT + F11**. Clique na borda de um botão, botão direito → **Atribuir Macro** → escolha a macro → OK. Mapa: CADASTRO DE PRODUTOS → **IrParaProdutos**; VENDAS → **AbrirVendas**; RELATÓRIOS → **AbrirRelatorios**; DASHBOARD → **AbrirDashboard**; SAIR → **SairDoSistema**. O ATUALIZAR fica sem macro até o bloco 5.',
-          conferir: 'Cada um dos cinco botões mostra a macro correta na caixa Atribuir Macro.',
+          conferir: 'CADASTRO DE PRODUTOS, VENDAS, RELATÓRIOS, DASHBOARD e SAIR têm a macro correta; ATUALIZAR continua sem macro até o bloco 5.',
           erros: [
             {
               sintoma: 'A opção Atribuir Macro não aparece',
@@ -584,9 +584,9 @@ export const mod5 = {
         },
         {
           n: 7,
-          acao: 'Teste botão por botão.',
-          detalhe: 'Clique numa célula vazia antes de cada teste, para sair do modo de seleção da forma. Teste CADASTRO, VENDAS, RELATÓRIOS e DASHBOARD e confira o destino. Volte para Inicio pela aba — o botão Início só existe no próximo bloco. Deixe o SAIR para o fim, porque ele fecha o arquivo.',
-          conferir: 'Os quatro botões levam às abas certas e o SAIR mostra a confirmação antes de fechar.',
+          acao: 'Teste as cinco ações já atribuídas.',
+          detalhe: 'Clique numa célula vazia antes de cada teste, para sair do modo de seleção da forma. Teste CADASTRO, VENDAS, RELATÓRIOS e DASHBOARD e confira o destino. Volte para Inicio pela aba — o botão Início só existe no próximo bloco. Deixe o SAIR para o fim, porque ele fecha o arquivo. Não teste ATUALIZAR ainda: a macro será atribuída no bloco 5.',
+          conferir: 'Os quatro botões de tela levam às abas certas, SAIR mostra a confirmação e ATUALIZAR segue sem macro até o bloco 5.',
           erros: [
             {
               sintoma: 'O botão só fica selecionado e nada acontece',
@@ -624,7 +624,7 @@ export const mod5 = {
           'O modNavegacao começa com Option Explicit',
           'Existe uma única AbrirCadastroProdutos no projeto — a do Encontro 2',
           'Depurar → Compilar Projeto VBA não acusa erro',
-          'Os cinco botões do menu levam à tela certa',
+          'As quatro telas abrem pelo menu, SAIR pede confirmação e ATUALIZAR aguarda a macro do bloco 5',
           'O SAIR pede confirmação com Sim e Não',
         ],
       },
@@ -703,8 +703,8 @@ export const mod5 = {
         {
           n: 3,
           acao: 'Crie um hiperlink interno em uma forma.',
-          detalhe: 'Na aba Inicio, crie uma forma pequena abaixo da área de botões com o texto **Manual e versões**. Botão direito → **Link** (ou Hiperlink) → na janela, escolha **Colocar neste documento** → selecione a planilha **Versões** → em "Digite a referência da célula", **A1** → OK.',
-          conferir: 'Ao passar o mouse sobre a forma, aparece a mãozinha e o caminho interno para Versões!A1.',
+          detalhe: 'Na aba Inicio, crie uma forma pequena abaixo da área de botões com o texto **Como usar**. Botão direito → **Link** (ou Hiperlink) → **Colocar neste documento** → selecione a planilha visível **Como usar** → em "Digite a referência da célula", **A1** → OK. Não aponte para Versões: essa aba técnica ficará oculta para OPERADOR.',
+          conferir: 'Ao passar o mouse sobre a forma, aparece a mãozinha e o destino interno Como usar!A1, acessível aos dois perfis.',
           erros: [
             {
               sintoma: 'Não encontro a opção Colocar neste documento',
@@ -757,7 +757,7 @@ export const mod5 = {
         {
           n: 5,
           acao: 'Decida quando usar macro e quando usar hiperlink.',
-          detalhe: 'Use um critério só: **macro executa ação** — abrir formulário, pedir confirmação, verificar login, atualizar dados. **Hiperlink salta** para uma aba ou célula. O SAIR é macro porque precisa perguntar antes. O "Manual e versões" é hiperlink porque só precisa levar a outro lugar.',
+          detalhe: 'Use um critério só: **macro executa ação** — abrir formulário, pedir confirmação, verificar login, atualizar dados. **Hiperlink salta** para uma aba ou célula. O SAIR é macro porque precisa perguntar antes. O link **Como usar** é hiperlink porque só precisa levar à folha de apoio, visível aos dois perfis.',
           conferir: 'Você consegue justificar em uma frase por que cada botão do menu usa macro ou hiperlink.',
           erros: [
             {
@@ -773,8 +773,8 @@ export const mod5 = {
               sintoma: 'O hiperlink não abre porque a aba está oculta',
               causa: 'Abas ocultas por VBA não podem ser destino de link.',
               solucao: [
-                'Aponte o link apenas para abas visíveis ao perfil.',
-                'Se precisar de Versões oculta, crie uma macro que a exiba antes.',
+                'Aponte o link do menu para a aba de apoio **Como usar**, que fica visível ao OPERADOR e ao ADMIN.',
+                'Mantenha Versões fora dos hiperlinks do operador; ADMIN pode abrir essa aba pela barra de abas.',
               ],
             },
           ],
@@ -782,7 +782,7 @@ export const mod5 = {
         {
           n: 6,
           acao: 'Teste os hiperlinks com macros desabilitadas.',
-          detalhe: 'Salve e feche o arquivo. Abra de novo e, quando o Excel perguntar, escolha **Desabilitar Macros**. Teste o hiperlink "Manual e versões" e a fórmula da célula C20. Depois feche **sem salvar**, reabra e clique em **Habilitar Conteúdo** para continuar o curso.',
+          detalhe: 'Salve e feche o arquivo. Abra de novo e, quando o Excel perguntar, escolha **Desabilitar Macros**. Teste o hiperlink **Como usar** e a fórmula da célula C20. Depois feche **sem salvar**, reabra e clique em **Habilitar Conteúdo** para continuar o curso.',
           conferir: 'Com macros desabilitadas, os hiperlinks levam às abas e os botões de macro não fazem nada — exatamente o comportamento esperado.',
           erros: [
             {
@@ -810,7 +810,7 @@ export const mod5 = {
         itens: [
           'Produtos, Vendas, Relatórios e Dashboard têm botão Início funcionando',
           'O botão Início está na mesma posição relativa em todas as telas',
-          'Existe uma forma com hiperlink interno para Versões!A1',
+          'Existe uma forma com hiperlink interno para Como usar!A1, visível aos dois perfis',
           'A fórmula =HIPERLINK leva ao Dashboard',
           'Você sabe explicar macro x hiperlink em uma frase',
         ],
@@ -1076,7 +1076,7 @@ export const mod5 = {
         {
           n: 2,
           acao: 'Faça a rodada de navegação como OPERADOR.',
-          detalhe: 'Comece na aba Inicio. Clique em **CADASTRO DE PRODUTOS**, use o botão **Início** para voltar. Abra **VENDAS**, volte. Abra **DASHBOARD**, clique em **Atualizar dados** e espere a mensagem. Passe pelo hiperlink **Manual e versões**.',
+          detalhe: 'Comece na aba Inicio. Clique em **CADASTRO DE PRODUTOS**, use o botão **Início** para voltar. Abra **VENDAS**, volte. Abra **DASHBOARD**, clique em **Atualizar dados** e espere a mensagem. Use o hiperlink **Como usar** para abrir a folha de apoio. A aba técnica Versões fica oculta para OPERADOR.',
           conferir: 'Todos os caminhos funcionam sem usar a barra de abas e sem abrir o editor VBA.',
           erros: [
             {
@@ -1300,7 +1300,7 @@ export const mod5 = {
         'Título SISTEMA PDV e subtítulo Menu principal no topo',
         'Seis botões com o mesmo tamanho, fonte e alinhamento, com SAIR separado em vermelho',
         'Cada botão atribuído à macro correta do modNavegacao',
-        'Uma forma com hiperlink interno para Versões!A1 e a fórmula =HIPERLINK na célula C20',
+        'Uma forma com hiperlink interno para Como usar!A1 e a fórmula =HIPERLINK na célula C20',
         'Seção Como usar com as quatro frases, visível sem rolar a tela',
       ],
       dica: 'Antes de dar o menu por pronto, clique numa célula vazia, percorra os seis botões e volte. Se algum exigir dois cliques, a atribuição está errada.',
@@ -1358,7 +1358,7 @@ export const mod5 = {
   downloads: [
     {
       nome: 'PDV_M5_planilha.xlsx',
-      descricao: 'Ponto de partida do Encontro 5: sete abas conferidas, aba Versões com cabeçalhos e a área de botões da aba Inicio já delimitada.',
+      descricao: 'Ponto de partida do Encontro 5: sete abas principais, folha de apoio Como usar e aba Versões com cabeçalhos e registro 1.0 de exemplo; a área de botões da aba Inicio já está delimitada.',
       arquivo: 'downloads/PDV_M5_planilha.xlsx',
       tipo: 'xlsx',
     },
@@ -1400,7 +1400,7 @@ export const mod5 = {
   ],
 
   checklist: [
-    'Conferi as sete abas e criei a aba Versões',
+    'Conferi as sete abas principais e confirmei uma única aba Versões, sem duplicar a que já veio no arquivo de apoio',
     'Montei o menu com seis botões padronizados',
     'Criei o modNavegacao com Option Explicit',
     'Não dupliquei a macro AbrirCadastroProdutos',
